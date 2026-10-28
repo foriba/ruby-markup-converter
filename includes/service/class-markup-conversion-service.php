@@ -9,14 +9,13 @@ declare(strict_types=1);
 
 namespace Foriba\RubyMarkupConverter\Service;
 
-use Foriba\RubyMarkupConverter\Settings\Option_Keys;
-
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Markup_Transformer;
 use Foriba\RubyMarkupConverter\Markup\Markup_Renderer;
 use Foriba\RubyMarkupConverter\Markup\Rules\Transform_Rule;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
+use Foriba\RubyMarkupConverter\Resolver\Enabled_Markup_Rules_Resolver;
 use Foriba\RubyMarkupConverter\Resolver\Bouten_Style_Resolver;
 use Foriba\RubyMarkupConverter\Resolver\Bouten_Rendering_Method_Resolver;
 
@@ -42,6 +41,7 @@ final class Markup_Conversion_Service {
 		return new self(
 			Markup_Rule_Registry::instance(),
 			new Markup_Transformer( new Markup_Renderer() ),
+			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
 			new Bouten_Style_Resolver(),
 			new Bouten_Rendering_Method_Resolver()
 		);
@@ -62,6 +62,13 @@ final class Markup_Conversion_Service {
 	private Markup_Transformer $transformer;
 
 	/**
+	 * 有効な記法の取得元。
+	 *
+	 * @var Enabled_Markup_Rules_Resolver
+	 */
+	private Enabled_Markup_Rules_Resolver $rules_resolver;
+
+	/**
 	 * スタイル設定の取得元。
 	 *
 	 * @var Bouten_Style_Resolver
@@ -80,17 +87,20 @@ final class Markup_Conversion_Service {
 	 *
 	 * @param Markup_Rule_Registry             $registry        ルールの取得元.
 	 * @param Markup_Transformer               $transformer     変換本体.
+	 * @param Enabled_Markup_Rules_Resolver    $rules_resolver  有効な記法の取得元.
 	 * @param Bouten_Style_Resolver            $style_resolver  スタイル設定の取得元.
 	 * @param Bouten_Rendering_Method_Resolver $method_resolver 描画方式設定の取得元.
 	 */
 	public function __construct(
 		Markup_Rule_Registry $registry,
 		Markup_Transformer $transformer,
+		Enabled_Markup_Rules_Resolver $rules_resolver,
 		Bouten_Style_Resolver $style_resolver,
 		Bouten_Rendering_Method_Resolver $method_resolver
 	) {
 		$this->registry        = $registry;
 		$this->transformer     = $transformer;
+		$this->rules_resolver  = $rules_resolver;
 		$this->style_resolver  = $style_resolver;
 		$this->method_resolver = $method_resolver;
 	}
@@ -98,22 +108,13 @@ final class Markup_Conversion_Service {
 	/**
 	 * 保存済みの有効ルールと描画設定で本文を変換する。
 	 *
-	 * 未保存・配列以外の設定には初期ルールを使う。空配列は全解除として保持する。
-	 * 配列内の文字列以外の要素と未登録 ID は無視する。保存値は変更しない。
+	 * 不正な保存値の補正は各リゾルバーに任せる。保存値は変更しない。
 	 *
 	 * @param string $content HTML を含む本文.
 	 * @return string 変換後の本文.
 	 */
 	public function convert( string $content ): string {
-		$ids = get_option(
-			Option_Keys::ENABLED_MARKUP_RULES,
-			$this->registry->default_enabled_ids()
-		);
-		if ( ! is_array( $ids ) ) {
-			$ids = $this->registry->default_enabled_ids();
-		}
-		$ids   = array_values( array_filter( $ids, 'is_string' ) );
-		$rules = $this->registry->transform_rules_for( $ids );
+		$rules = $this->registry->transform_rules_for( $this->rules_resolver->get() );
 		if ( array() === $rules ) {
 			return $content;
 		}
