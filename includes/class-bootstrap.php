@@ -13,6 +13,7 @@ use Foriba\RubyMarkupConverter\Integration\Blocks;
 use Foriba\RubyMarkupConverter\Integration\Frontend_Assets;
 use Foriba\RubyMarkupConverter\Integration\Post_Content_Filter;
 use Foriba\RubyMarkupConverter\Integration\Shortcode;
+use Foriba\RubyMarkupConverter\Integration\Excerpt_Filter;
 use Foriba\RubyMarkupConverter\Integration\Post_Conversion_Meta;
 use Foriba\RubyMarkupConverter\Integration\Category_Conversion_Meta;
 use Foriba\RubyMarkupConverter\Integration\Settings_Options;
@@ -87,6 +88,12 @@ final class Bootstrap {
 
 		// [rubymaco] 内の記法を変換するショートコードを登録する.
 		( new Shortcode(
+			Markup_Conversion_Service::create_default(),
+			$conversion_scope_resolver
+		) )->register_hooks();
+
+		// 抜粋から記法を取り除くフィルターを登録する.
+		( new Excerpt_Filter(
 			Markup_Conversion_Service::create_default(),
 			$conversion_scope_resolver
 		) )->register_hooks();

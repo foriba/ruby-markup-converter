@@ -128,6 +128,21 @@ final class Markup_Conversion_Service {
 	}
 
 	/**
+	 * 保存済みの有効ルールに一致した記法を取り除き、親文字・傍点の対象文字だけを残す。
+	 *
+	 * 抜粋など、ルビ・傍点を表示できない場面に使用する。保存値は変更しない。
+	 *
+	 * @param string $content HTML を含む本文.
+	 * @return string 記法を取り除いた本文.
+	 */
+	public function strip( string $content ): string {
+		return $this->transformer->strip(
+			$content,
+			$this->registry->transform_rules_for( $this->rules_resolver->get() )
+		);
+	}
+
+	/**
 	 * 明示された条件で変換する。プレビューなどに使用し、保存設定は取得しない。
 	 *
 	 * @param string                  $content                 HTML を含む本文.

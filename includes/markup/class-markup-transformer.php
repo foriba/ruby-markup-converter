@@ -77,7 +77,55 @@ final class Markup_Transformer {
 		Bouten_Style $bouten_style,
 		Bouten_Rendering_Method $bouten_rendering_method
 	): string {
-		$rules = array_values(
+		$rules = $this->filter_rules( $rules );
+		if ( array() === $rules ) {
+			return $content;
+		}
+
+		return $this->transform_html(
+			$content,
+			$rules,
+			function ( bool $is_ruby, string $base_text, string $ruby_text ) use ( $bouten_style, $bouten_rendering_method ): string {
+				return $is_ruby
+					? $this->renderer->render_ruby( $base_text, $ruby_text )
+					: $this->renderer->render_bouten( $base_text, $bouten_style, $bouten_rendering_method );
+			}
+		);
+	}
+
+	/**
+	 * ルール一覧に一致した記法を取り除き、親文字・傍点の対象文字だけを残す。
+	 *
+	 * 抜粋など、ルビ・傍点を表示できない場面に使用する。走査範囲と除外要素は transform() と同じ。
+	 *
+	 * @param string           $content HTML を含む本文.
+	 * @param Transform_Rule[] $rules 適用するルール一覧.
+	 * @return string 記法を取り除いた本文.
+	 */
+	public function strip( string $content, array $rules ): string {
+		$rules = $this->filter_rules( $rules );
+		if ( array() === $rules ) {
+			return $content;
+		}
+
+		return $this->transform_html(
+			$content,
+			$rules,
+			function ( bool $is_ruby, string $base_text ): string {
+				unset( $is_ruby );
+				return $this->renderer->render_text( $base_text );
+			}
+		);
+	}
+
+	/**
+	 * パターンが空のルールを除く。
+	 *
+	 * @param Transform_Rule[] $rules ルール一覧.
+	 * @return Transform_Rule[] 空でないルール一覧.
+	 */
+	private function filter_rules( array $rules ): array {
+		return array_values(
 			array_filter(
 				$rules,
 				static function ( Transform_Rule $rule ): bool {
@@ -85,11 +133,6 @@ final class Markup_Transformer {
 				}
 			)
 		);
-		if ( array() === $rules ) {
-			return $content;
-		}
-
-		return $this->transform_html( $content, $rules, $bouten_style, $bouten_rendering_method );
 	}
 
 	/**
@@ -97,18 +140,13 @@ final class Markup_Transformer {
 	 *
 	 * HTML API が処理を完了できない場合は、変換前の本文を返す。
 	 *
-	 * @param string                  $content HTML を含む本文.
-	 * @param Transform_Rule[]        $rules 空でないルール一覧.
-	 * @param Bouten_Style            $bouten_style 傍点スタイル.
-	 * @param Bouten_Rendering_Method $bouten_rendering_method 傍点描画方式.
+	 * @param string           $content HTML を含む本文.
+	 * @param Transform_Rule[] $rules 空でないルール一覧.
+	 * @param callable         $render 一致した記法の HTML を返す処理.
+	 * @phpstan-param callable(bool, string, string): string $render
 	 * @return string 変換後の本文.
 	 */
-	private function transform_html(
-		string $content,
-		array $rules,
-		Bouten_Style $bouten_style,
-		Bouten_Rendering_Method $bouten_rendering_method
-	): string {
+	private function transform_html( string $content, array $rules, callable $render ): string {
 		$processor = \WP_HTML_Processor::create_fragment( $content );
 		if ( null === $processor ) {
 			return $content;
@@ -144,7 +182,7 @@ final class Markup_Transformer {
 				continue;
 			}
 
-			$html = $this->transform_text( $processor->get_modifiable_text(), $rules, $bouten_style, $bouten_rendering_method );
+			$html = $this->transform_text( $processor->get_modifiable_text(), $rules, $render );
 			if ( null === $html ) {
 				continue;
 			}
@@ -184,18 +222,13 @@ final class Markup_Transformer {
 	 * テキストを未変換の文字列と生成済みの HTML に分けて保持し、
 	 * 各ルールは未変換の文字列だけを検索する。
 	 *
-	 * @param string                  $text デコード済みテキスト.
-	 * @param Transform_Rule[]        $rules 適用するルール一覧.
-	 * @param Bouten_Style            $bouten_style 傍点スタイル.
-	 * @param Bouten_Rendering_Method $bouten_rendering_method 傍点描画方式.
+	 * @param string           $text デコード済みテキスト.
+	 * @param Transform_Rule[] $rules 適用するルール一覧.
+	 * @param callable         $render 一致した記法の HTML を返す処理.
+	 * @phpstan-param callable(bool, string, string): string $render
 	 * @return string|null 生成した HTML。どのルールにも一致しない場合と正規表現エラー時は null.
 	 */
-	private function transform_text(
-		string $text,
-		array $rules,
-		Bouten_Style $bouten_style,
-		Bouten_Rendering_Method $bouten_rendering_method
-	): ?string {
+	private function transform_text( string $text, array $rules, callable $render ): ?string {
 		/**
 		 * 未変換の文字列（is_html が false）と生成済みの HTML の並び。
 		 *
@@ -226,9 +259,7 @@ final class Markup_Transformer {
 					);
 					$next[] = array(
 						'is_html' => true,
-						'value'   => $is_ruby
-							? $this->renderer->render_ruby( $match[1][0], $match[2][0] )
-							: $this->renderer->render_bouten( $match[1][0], $bouten_style, $bouten_rendering_method ),
+						'value'   => $render( $is_ruby, $match[1][0], $is_ruby ? $match[2][0] : '' ),
 					);
 					$offset = $match[0][1] + strlen( $match[0][0] );
 				}
