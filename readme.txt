@@ -96,6 +96,10 @@ Yes. You can enable or disable each supported ruby and bouten markup rule indivi
 
 Yes. In the block editor, choose not to convert the post in the Ruby Markup Converter panel in the sidebar. Content inside Ruby Markup Converter blocks and shortcodes in that post is not converted either.
 
+= How are ruby and bouten shown in post excerpts? =
+
+Excerpts show only the base text, with the notation removed, because excerpts are also used where ruby and bouten cannot be displayed. This works with themes that use the standard WordPress excerpt feature. Themes that create excerpts in their own way may show the notation as written.
+
 = What happens when I uninstall the plugin? =
 
 Uninstalling the plugin removes its saved settings, including the category and post conversion settings, but does not delete or modify your posts or pages. Ruby and bouten notation remains in the original text and is no longer converted. Any manually written `[rubymaco]...[/rubymaco]` shortcode tags also remain visible.
@@ -111,6 +115,10 @@ Uninstalling the plugin removes its saved settings, including the category and p
 7. Preview showing the converted ruby and bouten notation.
 
 == Changelog ==
+
+= 1.4.0 =
+- In themes that use the standard WordPress excerpt feature, excerpts now show only the base text, with ruby and bouten notation removed. Previously, text inside Ruby Markup Converter blocks and shortcodes was missing from excerpts, and manually entered excerpts showed the notation as written.
+- Improved validation of plugin settings.
 
 = 1.3.0 =
 - Added an option to convert the full text of posts in selected categories.

@@ -147,6 +147,16 @@ For example, `漢字《かんじ》` in a paragraph is converted into ruby, but 
 
 Notation in link URLs, link title attributes, and HTML comments is also left unchanged. Normal visible link text can be converted.
 
+### 4.6 Excerpts
+
+Excerpts, such as those shown in post lists, are not converted into ruby or bouten. Instead, the notation is removed and only the base text is shown. For example, `漢字《かんじ》` appears as "漢字" and `《《強調》》` as "強調". This is because excerpts are also used where ruby and bouten cannot be displayed, such as search results and feeds.
+
+* In excerpts generated automatically from the post content, text inside Ruby Markup Converter blocks and shortcodes is included. The notation is removed before the excerpt is trimmed, so it is never cut off partway.
+* Notation is also removed from excerpts entered in the post editor.
+* For posts set to **Do not convert this post**, the notation in excerpts is left unchanged.
+
+This works with themes that use the standard WordPress excerpt feature.
+
 ---
 
 ## 5. Converting Posts by Category
@@ -448,6 +458,12 @@ You can also disable markup rules that your manuscripts do not use.
 Check the **Ruby Markup Converter** panel in the editor sidebar for that post. If **Do not convert this post** is selected, the post is not converted even if its category is selected. Choose **Follow global and category settings** and update the post.
 
 Also make sure the category setting was saved from the category edit screen. Quick Edit does not change it.
+
+### 11.6 Notation Appears As Written in Excerpts
+
+Make sure **Do not convert this post** is not selected for that post.
+
+Themes that create excerpts in their own way, without using the standard WordPress feature, may show the notation as written. In that case, enter an excerpt without notation in the post editor, or hide excerpts in the theme settings.
 
 ---
 
