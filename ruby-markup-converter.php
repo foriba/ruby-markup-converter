@@ -53,6 +53,4 @@ if ( ! is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
 require_once __DIR__ . '/vendor/autoload.php';
 require_once __DIR__ . '/includes/functions.php';
 
-( new Bootstrap(
-	new Plugin_Info( __FILE__ )
-) )->boot();
+( new Bootstrap( new Plugin_Info( __FILE__ ) ) )->boot();

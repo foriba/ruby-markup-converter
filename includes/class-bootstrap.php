@@ -72,30 +72,31 @@ final class Bootstrap {
 			return;
 		}
 
-		$conversion_scope_resolver = Conversion_Scope_Resolver::create_default();
-
 		// 投稿ごとに変換範囲を判定する本文フィルターを登録する.
 		( new Post_Content_Filter(
 			Markup_Conversion_Service::create_default(),
-			$conversion_scope_resolver
+			Conversion_Scope_Resolver::create_default()
 		) )->register_hooks();
 
 		// 独自ブロックの登録と、ブロック内の記法変換をフックに接続する.
 		( new Blocks(
 			Markup_Conversion_Service::create_default(),
-			$conversion_scope_resolver,
+			Conversion_Scope_Resolver::create_default(),
 			$this->plugin_info->get_directory_path()
 		) )->register_hooks();
 
 		// [rubymaco] 内の記法を変換するショートコードを登録する.
 		( new Shortcode(
 			Markup_Conversion_Service::create_default(),
-			$conversion_scope_resolver
+			Conversion_Scope_Resolver::create_default()
 		) )->register_hooks();
 
 		// 抜粋から記法を取り除くフィルターを登録する.
 		( new Excerpt_Filter(
-			new Post_Markup_Stripper( Markup_Conversion_Service::create_default(), $conversion_scope_resolver )
+			new Post_Markup_Stripper(
+				Markup_Conversion_Service::create_default(),
+				Conversion_Scope_Resolver::create_default()
+			)
 		) )->register_hooks();
 
 		// 公開画面でルビ・傍点用 CSS を読み込むフックを登録する.
@@ -114,7 +115,9 @@ final class Bootstrap {
 		( new Category_Conversion_Meta() )->register_hooks();
 
 		// 標準カテゴリー画面の表示・保存を登録する.
-		( new Admin_Category_Controller( new Category_Conversion_Scope_Settings() ) )->register_hooks();
+		( new Admin_Category_Controller(
+			new Category_Conversion_Scope_Settings()
+		) )->register_hooks();
 
 		// REST リクエストは管理画面判定の外で登録する.
 		( new Admin_REST_Controller(
