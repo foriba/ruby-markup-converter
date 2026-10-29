@@ -19,6 +19,7 @@ use Foriba\RubyMarkupConverter\Integration\Category_Conversion_Meta;
 use Foriba\RubyMarkupConverter\Integration\Settings_Options;
 use Foriba\RubyMarkupConverter\Resolver\Conversion_Scope_Resolver;
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
+use Foriba\RubyMarkupConverter\Service\Post_Markup_Stripper;
 use Foriba\RubyMarkupConverter\Admin\Admin_REST_Controller;
 use Foriba\RubyMarkupConverter\Admin\Admin_Page_Data;
 use Foriba\RubyMarkupConverter\Admin\Admin_App;
@@ -94,8 +95,7 @@ final class Bootstrap {
 
 		// 抜粋から記法を取り除くフィルターを登録する.
 		( new Excerpt_Filter(
-			Markup_Conversion_Service::create_default(),
-			$conversion_scope_resolver
+			new Post_Markup_Stripper( Markup_Conversion_Service::create_default(), $conversion_scope_resolver )
 		) )->register_hooks();
 
 		// 公開画面でルビ・傍点用 CSS を読み込むフックを登録する.

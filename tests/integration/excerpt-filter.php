@@ -10,8 +10,7 @@ use Foriba\RubyMarkupConverter\Integration\Excerpt_Filter;
 use Foriba\RubyMarkupConverter\Markup\Markup_Renderer;
 use Foriba\RubyMarkupConverter\Markup\Markup_Transformer;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
-use Foriba\RubyMarkupConverter\Resolver\Conversion_Scope_Resolver;
-use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
+use Foriba\RubyMarkupConverter\Service\Post_Markup_Stripper;
 use Foriba\RubyMarkupConverter\Settings\Option_Keys;
 
 require_once ABSPATH . WPINC . '/class-wp-post.php';
@@ -35,7 +34,7 @@ check_same( '漢字《かんじ》', $excerpt_transformer->strip( '漢字《か�
 $excerpt_options_before = $GLOBALS['test_options'];
 $excerpt_post_before    = $GLOBALS['post'] ?? null;
 $excerpt_meta_before    = $GLOBALS['test_override_meta'] ?? null;
-$excerpt_filter         = new Excerpt_Filter( Markup_Conversion_Service::create_default(), Conversion_Scope_Resolver::create_default() );
+$excerpt_filter         = new Excerpt_Filter( Post_Markup_Stripper::create_default() );
 $excerpt_post           = static fn( int $id ): WP_Post => new WP_Post(
 	(object) array(
 		'ID'        => $id,
@@ -60,6 +59,7 @@ try {
 	check_same( '吾輩は猫である', $excerpt_filter->filter_content( '吾輩《わがはい》は《《猫》》である' ), 'Content is stripped before trimming' );
 	add_filter( 'strip_shortcodes_tagnames', array( $excerpt_filter, 'keep_shortcode' ) );
 	check_same( '[rubymaco]漢字《かんじ》[/rubymaco]', strip_shortcodes( '[rubymaco]漢字《かんじ》[/rubymaco]' ), 'Core keeps the shortcode while generating excerpts' );
+	check_same( '東京', $excerpt_filter->filter_content( '[rubymaco]｜東京《とうきょう》[/rubymaco]' ), 'Shortcode is unwrapped before trimming' );
 	check_same( '吾輩は猫である', $excerpt_filter->end_excerpt( '吾輩《わがはい》は《《猫》》である' ), 'Manual excerpt is stripped' );
 	check_same( '', strip_shortcodes( '[rubymaco]漢字《かんじ》[/rubymaco]' ), 'Core strips the shortcode after excerpts' );
 	remove_filter( 'strip_shortcodes_tagnames', array( $excerpt_filter, 'keep_shortcode' ) );

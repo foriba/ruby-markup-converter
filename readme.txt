@@ -98,7 +98,7 @@ Yes. In the block editor, choose not to convert the post in the Ruby Markup Conv
 
 = How are ruby and bouten shown in post excerpts? =
 
-Excerpts show only the base text, with the notation removed, because excerpts are also used where ruby and bouten cannot be displayed. This works with themes that use the standard WordPress excerpt feature. Themes that create excerpts in their own way may show the notation as written.
+Excerpts show only the base text, with the notation removed, because excerpts are also used where ruby and bouten cannot be displayed. This works with themes that use the standard WordPress excerpt feature. Themes that create excerpts in their own way may show the notation as written. Theme and plugin developers can use the `rubymaco_strip_markup()` function to remove the notation. See the User Guide for details.
 
 = What happens when I uninstall the plugin? =
 
@@ -118,6 +118,7 @@ Uninstalling the plugin removes its saved settings, including the category and p
 
 = 1.4.0 =
 - In themes that use the standard WordPress excerpt feature, excerpts now show only the base text, with ruby and bouten notation removed. Previously, text inside Ruby Markup Converter blocks and shortcodes was missing from excerpts, and manually entered excerpts showed the notation as written.
+- Added the `rubymaco_strip_markup()` function for themes and plugins that create excerpts in their own way.
 - Improved validation of plugin settings.
 
 = 1.3.0 =

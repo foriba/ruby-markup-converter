@@ -9,9 +9,7 @@ declare(strict_types=1);
 
 namespace Foriba\RubyMarkupConverter\Integration;
 
-use Foriba\RubyMarkupConverter\Resolver\Conversion_Scope_Resolver;
-use Foriba\RubyMarkupConverter\Service\Conversion_Scope_Policy;
-use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
+use Foriba\RubyMarkupConverter\Service\Post_Markup_Stripper;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -27,18 +25,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Excerpt_Filter {
 	/**
-	 * 記法の変換サービス。
+	 * 投稿の変換範囲に応じた記法の除去処理。
 	 *
-	 * @var Markup_Conversion_Service
+	 * @var Post_Markup_Stripper
 	 */
-	private Markup_Conversion_Service $markup_conversion_service;
-
-	/**
-	 * 変換範囲の取得元。
-	 *
-	 * @var Conversion_Scope_Resolver
-	 */
-	private Conversion_Scope_Resolver $conversion_scope_resolver;
+	private Post_Markup_Stripper $post_markup_stripper;
 
 	/**
 	 * 抜粋を生成中の投稿 ID。入れ子の抜粋生成に備えて積み上げる。
@@ -50,15 +41,10 @@ final class Excerpt_Filter {
 	/**
 	 * 依存オブジェクトを受け取る。登録は行わない。
 	 *
-	 * @param Markup_Conversion_Service $markup_conversion_service 記法の変換サービス.
-	 * @param Conversion_Scope_Resolver $conversion_scope_resolver 変換範囲の取得元.
+	 * @param Post_Markup_Stripper $post_markup_stripper 投稿の変換範囲に応じた記法の除去処理.
 	 */
-	public function __construct(
-		Markup_Conversion_Service $markup_conversion_service,
-		Conversion_Scope_Resolver $conversion_scope_resolver
-	) {
-		$this->markup_conversion_service = $markup_conversion_service;
-		$this->conversion_scope_resolver = $conversion_scope_resolver;
+	public function __construct( Post_Markup_Stripper $post_markup_stripper ) {
+		$this->post_markup_stripper = $post_markup_stripper;
 	}
 
 	/**
@@ -149,9 +135,9 @@ final class Excerpt_Filter {
 	 */
 	private function strip( string $content ): string {
 		$post_id = end( $this->post_ids );
-		if ( false === $post_id || Conversion_Scope_Policy::NONE === $this->conversion_scope_resolver->get( $post_id ) ) {
+		if ( false === $post_id ) {
 			return $content;
 		}
-		return $this->markup_conversion_service->strip( $content );
+		return $this->post_markup_stripper->strip( $content, $post_id );
 	}
 }
