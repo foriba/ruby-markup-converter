@@ -4,7 +4,7 @@ Tags: ruby, japanese, typography, block, converter
 Requires at least: 6.8
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -156,6 +156,10 @@ Uninstalling the plugin removes its saved settings, including the category and p
 - Initial public release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+
+Standard WordPress excerpts now display the base text with ruby and bouten notation removed.
 
 = 1.3.0 =
 
