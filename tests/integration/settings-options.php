@@ -49,9 +49,9 @@ try {
 		Option_Keys::BOUTEN_STYLE            => array( 'string', 'dot', array( 'dot', 'sesame' ), 'sesame' ),
 		Option_Keys::BOUTEN_RENDERING_METHOD => array( 'string', 'text_emphasis', array( 'text_emphasis', 'custom' ), 'custom' ),
 	);
-	foreach ( $settings_options_cases as $option => list( $type, $default, $valid, $stored ) ) {
+	foreach ( $settings_options_cases as $option => list( $expected_type, $default, $valid, $stored ) ) {
 		$args = $GLOBALS['test_registered_settings'][ $option ];
-		\check_same( $type, $args['type'], 'Option type' );
+		\check_same( $expected_type, $args['type'], 'Option type' );
 		\check_same( $default, $args['default'], 'Option default comes from its resolver' );
 		\check_same( false, $args['show_in_rest'], 'Option is not exposed in REST' );
 		foreach ( $valid as $value ) {
