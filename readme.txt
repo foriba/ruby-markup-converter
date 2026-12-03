@@ -2,7 +2,7 @@
 Contributors: Foriba
 Tags: ruby, japanese, typography, block, converter
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 Stable tag: 1.4.0
 License: GPLv2 or later
@@ -117,9 +117,9 @@ Uninstalling the plugin removes its saved settings, including the category and p
 == Changelog ==
 
 = 1.4.0 =
-- In themes that use the standard WordPress excerpt feature, excerpts now show only the base text, with ruby and bouten notation removed. Previously, text inside Ruby Markup Converter blocks and shortcodes was missing from excerpts, and manually entered excerpts showed the notation as written.
-- Added the `rubymaco_strip_markup()` function for themes and plugins that create excerpts in their own way.
-- Improved validation of plugin settings.
+- New: When your theme displays standard WordPress excerpts, Ruby Markup Converter removes ruby and bouten notation, leaving only the base text.
+- New: Added `rubymaco_strip_markup()` for themes and plugins that generate their own excerpts.
+- Improved: Strengthened validation of plugin settings.
 
 = 1.3.0 =
 - Added an option to convert the full text of posts in selected categories.
