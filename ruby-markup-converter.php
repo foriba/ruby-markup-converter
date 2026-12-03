@@ -56,6 +56,6 @@ if ( is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
 }
 
 // テーマ・他プラグイン向けの公開関数を読み込む.
-require_once __DIR__ . '/includes/functions.php';
+require_once __DIR__ . '/includes/public-functions.php';
 
 ( new Bootstrap( new Plugin_Info( __FILE__ ) ) )->boot();
