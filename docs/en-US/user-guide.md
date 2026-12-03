@@ -147,15 +147,25 @@ For example, `漢字《かんじ》` in a paragraph is converted into ruby, but 
 
 Notation in link URLs, link title attributes, and HTML comments is also left unchanged. Normal visible link text can be converted.
 
-### 4.6 Excerpts
+### 4.6 Post Lists and Excerpts
 
-Excerpts, such as those shown in post lists, are not converted into ruby or bouten. Instead, the notation is removed and only the base text is shown. For example, `漢字《かんじ》` appears as "漢字" and `《《強調》》` as "強調". This is because excerpts are also used where ruby and bouten cannot be displayed, such as search results and feeds.
+Post lists generally display one of three things: post content, standard WordPress excerpts, or custom excerpts. The display method depends on the theme and template. Check the post list template to see which method it uses.
 
-* In excerpts generated automatically from the post content, text inside Ruby Markup Converter blocks and shortcodes is included. The notation is removed before the excerpt is trimmed, so it is never cut off partway.
+#### Post Content
+
+Ruby and bouten are rendered according to the post's conversion settings.
+
+#### Standard WordPress Excerpts
+
+When a theme uses `the_excerpt()` or the Post Excerpt block, Ruby Markup Converter removes ruby and bouten notation, leaving the base text and the text marked for emphasis. For example, `漢字《かんじ》` appears as "漢字" and `《《強調》》` as "強調". Excerpts are also used in places where ruby and bouten cannot be displayed, such as feeds.
+
+* Automatically generated excerpts include text inside Ruby Markup Converter blocks and shortcodes. The notation is removed before the excerpt is trimmed.
 * Notation is also removed from excerpts entered in the post editor.
 * For posts set to **Do not convert this post**, the notation in excerpts is left unchanged.
 
-This works with themes that use the standard WordPress excerpt feature.
+#### Custom Excerpts
+
+Depending on how the theme generates excerpts, the notation may appear as written. If you can edit the theme or plugin code, you can remove the notation with the public function `rubymaco_strip_markup()`. For details, see [13. Function for Theme and Plugin Developers](#13-function-for-theme-and-plugin-developers).
 
 ---
 
