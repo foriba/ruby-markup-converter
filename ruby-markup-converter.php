@@ -30,17 +30,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// 実行用 vendor/ を生成せずに設置された場合は、致命的エラーにせず管理画面で知らせる.
-if ( ! is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
+// 実行用オートローダーを読み込む。
+// vendor/ の未生成などで読み込めない場合は、復旧方法を案内して起動を中止する.
+if ( is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
+	require_once __DIR__ . '/vendor/autoload.php';
+} else {
 	add_action(
 		'admin_notices',
 		static function (): void {
+			// プラグインを管理する権限のあるユーザーにのみ通知する.
 			if ( ! current_user_can( 'activate_plugins' ) ) {
 				return;
 			}
+
 			wp_admin_notice(
 				esc_html__(
-					'Ruby Markup Converter could not start because required files are missing. Please reinstall the plugin.',
+					'Ruby Markup Converter could not start because required files are missing. Download the plugin ZIP from WordPress.org and use it to replace the installed plugin files. Do not delete the plugin first, as doing so removes its saved settings.',
 					'ruby-markup-converter'
 				),
 				array( 'type' => 'error' )
@@ -50,7 +55,7 @@ if ( ! is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
 	return;
 }
 
-require_once __DIR__ . '/vendor/autoload.php';
+// テーマ・他プラグイン向けの公開関数を読み込む.
 require_once __DIR__ . '/includes/functions.php';
 
 ( new Bootstrap( new Plugin_Info( __FILE__ ) ) )->boot();
