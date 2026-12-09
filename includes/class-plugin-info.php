@@ -62,22 +62,13 @@ final class Plugin_Info {
 	 * @throws RuntimeException プラグインの version ヘッダーが空の場合.
 	 */
 	public function __construct( string $plugin_file_path ) {
-		if ( ! is_file( $plugin_file_path )
-			|| ! is_readable( $plugin_file_path )
-			) {
-			throw new InvalidArgumentException(
-				'The plugin main file must be readable.'
-			);
+		if ( ! is_file( $plugin_file_path ) || ! is_readable( $plugin_file_path ) ) {
+			throw new InvalidArgumentException( 'The plugin main file must be readable.' );
 		}
 
-		$headers = get_file_data(
-			$plugin_file_path,
-			array( 'version' => 'Version' )
-		);
+		$headers = get_file_data( $plugin_file_path, array( 'version' => 'Version' ) );
 		if ( '' === $headers['version'] ) {
-			throw new RuntimeException(
-				'The plugin Version header must not be empty.'
-			);
+			throw new RuntimeException( 'The plugin Version header must not be empty.' );
 		}
 
 		$this->plugin_file_path      = $plugin_file_path;

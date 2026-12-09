@@ -66,6 +66,26 @@ final class Shortcode {
 	}
 
 	/**
+	 * ショートコード rubymaco のタグを外し、内側の文章だけを残す。
+	 *
+	 * 抜粋など、ショートコードを展開しない場面で内側の文章が削除されないようにする。
+	 * `[[rubymaco]]` のようにエスケープされたタグは変更しない。
+	 *
+	 * @param string $content ショートコードを含む本文.
+	 * @return string タグを外した本文.
+	 */
+	public static function unwrap( string $content ): string {
+		if ( false === strpos( $content, '[rubymaco' ) ) {
+			return $content;
+		}
+		return (string) preg_replace_callback(
+			'/' . get_shortcode_regex( array( 'rubymaco' ) ) . '/',
+			static fn( array $m ): string => '[' === $m[1] && ']' === $m[6] ? $m[0] : self::unwrap( $m[5] ),
+			$content
+		);
+	}
+
+	/**
 	 * ショートコード内の本文を変換する。
 	 *
 	 * 属性は使用しない。本文がない場合は空文字を返す。

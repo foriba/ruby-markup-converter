@@ -2,9 +2,9 @@
 Contributors: Foriba
 Tags: ruby, japanese, typography, block, converter
 Requires at least: 6.8
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,10 @@ Yes. You can enable or disable each supported ruby and bouten markup rule indivi
 
 Yes. In the block editor, choose not to convert the post in the Ruby Markup Converter panel in the sidebar. Content inside Ruby Markup Converter blocks and shortcodes in that post is not converted either.
 
+= How are ruby and bouten shown in post excerpts? =
+
+Excerpts show only the base text, with the notation removed, because excerpts are also used where ruby and bouten cannot be displayed. This works with themes that use the standard WordPress excerpt feature. Themes that create excerpts in their own way may show the notation as written. Theme and plugin developers can use the `rubymaco_strip_markup()` function to remove the notation. See the User Guide for details.
+
 = What happens when I uninstall the plugin? =
 
 Uninstalling the plugin removes its saved settings, including the category and post conversion settings, but does not delete or modify your posts or pages. Ruby and bouten notation remains in the original text and is no longer converted. Any manually written `[rubymaco]...[/rubymaco]` shortcode tags also remain visible.
@@ -111,6 +115,11 @@ Uninstalling the plugin removes its saved settings, including the category and p
 7. Preview showing the converted ruby and bouten notation.
 
 == Changelog ==
+
+= 1.4.0 =
+- New: When your theme displays standard WordPress excerpts, Ruby Markup Converter removes ruby and bouten notation, leaving only the base text.
+- New: Added `rubymaco_strip_markup()` for themes and plugins that generate their own excerpts.
+- Improved: Strengthened validation of plugin settings.
 
 = 1.3.0 =
 - Added an option to convert the full text of posts in selected categories.
@@ -147,6 +156,10 @@ Uninstalling the plugin removes its saved settings, including the category and p
 - Initial public release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+
+Standard WordPress excerpts now display the base text with ruby and bouten notation removed.
 
 = 1.3.0 =
 

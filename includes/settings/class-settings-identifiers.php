@@ -32,6 +32,9 @@ final class Settings_Identifiers {
 	/** 対象カテゴリを管理するための権限。 */
 	public const CATEGORY_CAPABILITY = 'manage_categories';
 
+	/** 設定 API（register_setting()）の設定グループ名。保存されないため変更可能。 */
+	public const OPTION_GROUP = 'rubymaco_settings';
+
 	/**
 	 * 定数のみを使用するため、インスタンス化を禁止する。
 	 */

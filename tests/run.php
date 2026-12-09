@@ -53,8 +53,11 @@ try {
 	require __DIR__ . '/integration/category-admin.php';
 	require __DIR__ . '/integration/post-conversion-meta.php';
 	require __DIR__ . '/integration/category-conversion-meta.php';
+	require __DIR__ . '/integration/settings-options.php';
 	require __DIR__ . '/integration/post-settings.php';
 	require __DIR__ . '/integration/conversion-scope-entries.php';
+	require __DIR__ . '/integration/excerpt-filter.php';
+	require __DIR__ . '/integration/strip-markup-function.php';
 	require __DIR__ . '/integration/uninstall.php';
 	// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Plain CLI output, not HTML.
 	echo "PASS: $count assertions (PHP " . PHP_VERSION . ", WordPress $test_wp_version)\n";

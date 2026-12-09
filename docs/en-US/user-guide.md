@@ -147,6 +147,26 @@ For example, `漢字《かんじ》` in a paragraph is converted into ruby, but 
 
 Notation in link URLs, link title attributes, and HTML comments is also left unchanged. Normal visible link text can be converted.
 
+### 4.6 Post Lists and Excerpts
+
+Post lists generally display one of three things: post content, standard WordPress excerpts, or custom excerpts. The display method depends on the theme and template. Check the post list template to see which method it uses.
+
+#### Post Content
+
+Ruby and bouten are rendered according to the post's conversion settings.
+
+#### Standard WordPress Excerpts
+
+When a theme uses `the_excerpt()` or the Post Excerpt block, Ruby Markup Converter removes ruby and bouten notation, leaving the base text and the text marked for emphasis. For example, `漢字《かんじ》` appears as "漢字" and `《《強調》》` as "強調". Excerpts are also used in places where ruby and bouten cannot be displayed, such as feeds.
+
+* Automatically generated excerpts include text inside Ruby Markup Converter blocks and shortcodes. The notation is removed before the excerpt is trimmed.
+* Notation is also removed from excerpts entered in the post editor.
+* For posts set to **Do not convert this post**, the notation in excerpts is left unchanged.
+
+#### Custom Excerpts
+
+Depending on how the theme generates excerpts, the notation may appear as written. If you can edit the theme or plugin code, you can remove the notation with the public function `rubymaco_strip_markup()`. For details, see [13. Function for Theme and Plugin Developers](#13-function-for-theme-and-plugin-developers).
+
 ---
 
 ## 5. Converting Posts by Category
@@ -449,6 +469,14 @@ Check the **Ruby Markup Converter** panel in the editor sidebar for that post. I
 
 Also make sure the category setting was saved from the category edit screen. Quick Edit does not change it.
 
+### 11.6 Notation Appears As Written in Excerpts
+
+Make sure **Do not convert this post** is not selected for that post.
+
+Themes that create excerpts in their own way, without using the standard WordPress feature, may show the notation as written. In that case, enter an excerpt without notation in the post editor, or hide excerpts in the theme settings.
+
+If you can edit the theme or child theme code, you can also remove the notation with the function described in [13. Function for Theme and Plugin Developers](#13-function-for-theme-and-plugin-developers).
+
 ---
 
 ## 12. Frequently Asked Questions
@@ -492,6 +520,39 @@ Without Ruby Markup Converter performing the conversion, the original ruby and b
 If you manually used `[rubymaco]...[/rubymaco]` shortcodes, those shortcode tags also remain in the stored content.
 
 Deactivating the plugin keeps its settings. Uninstalling (deleting) the plugin removes its settings, including the category and post settings for conversion. The content of your posts and pages is not changed.
+
+---
+
+## 13. Function for Theme and Plugin Developers
+
+Themes and plugins that create excerpts or descriptions in their own way can remove the notation with the following function (version 1.4.0 or later). The result is the same as in standard WordPress excerpts.
+
+```php
+rubymaco_strip_markup( string $text, ?int $post_id = null ): string
+```
+
+* `$text` — The content or text to remove the notation from. It may contain HTML.
+* `$post_id` — The ID of the post whose settings apply. If omitted, the current post is used.
+* Only the markup rules enabled in the settings are removed, leaving the base text and the emphasized text.
+* For posts set to **Do not convert this post**, the notation is not removed.
+* Notation inside HTML tags and inside elements such as `<code>` and `<pre>` is not removed.
+* Because the text is processed as HTML, characters such as `&` may be returned escaped.
+* For `[rubymaco]...[/rubymaco]` shortcodes, only the tags are removed and the text inside is kept, so the text remains even if the theme removes shortcodes afterward.
+
+For a theme that provides a filter for creating excerpts or descriptions, add code like the following to your child theme's `functions.php`. The filter name and arguments depend on the theme.
+
+```php
+add_filter(
+	'theme_excerpt_filter_name',
+	function ( $text ) {
+		return function_exists( 'rubymaco_strip_markup' ) ? rubymaco_strip_markup( $text ) : $text;
+	}
+);
+```
+
+Checking with `function_exists()` prevents errors when Ruby Markup Converter is deactivated.
+
+The name, arguments, and behavior of this function will not change in future versions. Do not use the plugin's internal classes directly, as they may change.
 
 ---
 
