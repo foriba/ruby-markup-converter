@@ -38,7 +38,7 @@ foreach ( array( 'compat-utf8.php', 'utf8.php' ) as $optional ) {
 		require_once ABSPATH . WPINC . '/' . $optional;
 	}
 }
-foreach ( array( 'compat.php', 'plugin.php', 'formatting.php', 'kses.php', 'shortcodes.php', 'class-wp-token-map.php', 'html-api/html5-named-character-references.php', 'html-api/class-wp-html-tag-processor.php' ) as $file ) {
+foreach ( array( 'compat.php', 'plugin.php', 'formatting.php', 'kses.php', 'shortcodes.php', 'class-wp-error.php', 'rest-api.php', 'class-wp-token-map.php', 'html-api/html5-named-character-references.php', 'html-api/class-wp-html-tag-processor.php' ) as $file ) {
 	require_once ABSPATH . WPINC . '/' . $file;
 }
 foreach ( glob( ABSPATH . WPINC . '/html-api/class-*.php' ) as $file ) {
@@ -97,18 +97,15 @@ function get_option( $key, $default_value = false ) {
 	return array_key_exists( $key, $GLOBALS['test_options'] ) ? $GLOBALS['test_options'][ $key ] : $default_value;
 }
 /**
- * 通常は設定の更新を禁止し、保存テスト中だけ代替処理に委譲する。
+ * 設定の更新を禁止する。
  *
  * @param string $key 設定キー.
  * @param mixed  $value 保存値.
  * @param mixed  $autoload 自動読み込み指定.
- * @return bool 代替処理の更新結果.
+ * @return void
  * @throws RuntimeException データベース操作が呼ばれた場合.
  */
 function update_option( $key, $value, $autoload = null ) {
-	if ( isset( $GLOBALS['test_option_writer'] ) ) {
-		return ( $GLOBALS['test_option_writer'] )( $key, $value, $autoload );
-	}
 	unset( $key, $value, $autoload );
 	throw new RuntimeException( 'Unexpected database write' );
 }
@@ -162,26 +159,6 @@ function __( $text, $domain = '' ) {
 function _x( $text, $context, $domain = '' ) {
 	unset( $context, $domain );
 	return $text;
-}
-/**
- * HTTP 応答のステータス整数化に必要な代替処理。
- *
- * @param mixed $value 整数化する値.
- * @return int 非負整数.
- */
-function absint( $value ) {
-	return abs( (int) $value );
-}
-/**
- * REST リクエスト用の JSON メディア型判定を代替する。
- *
- * WordPress の判定式に合わせる。実際の HTTP 認証はこのテストでは扱わない。
- *
- * @param string $media_type メディア型.
- * @return bool JSON メディア型の場合に true.
- */
-function wp_is_json_media_type( $media_type ) {
-	return (bool) preg_match( '/(^|\s|,)application\/([\w!#\$&-\^\.\+]+\+)?json(\+oembed)?($|\s|;|,)/i', $media_type );
 }
 /**
  * テストで許可するプロトコルを返す。

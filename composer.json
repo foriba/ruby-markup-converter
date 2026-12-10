@@ -25,7 +25,7 @@
             "admin/class-admin-app.php",
             "admin/class-admin-post-settings.php",
             "admin/class-admin-page-data.php",
-            "admin/class-admin-rest-controller.php",
+            "admin/class-admin-settings-view.php",
             "admin/class-admin-category-controller.php",
             "includes/class-bootstrap.php",
             "includes/class-plugin-info.php",

@@ -25,12 +25,17 @@ function esc_html__( $text, $domain ) {
 /**
  * チェック属性出力の代替処理。
  *
- * @param bool $value 選択状態.
+ * @param mixed $checked 現在の値.
+ * @param mixed $current 選択時の値.
+ * @param bool  $display 属性を出力するかどうか.
+ * @return string チェック属性、または空文字列.
  */
-function checked( $value ) {
-	if ( $value ) {
-		echo 'checked="checked"';
+function checked( $checked, $current = true, $display = true ) {
+	$attribute = (string) $checked === (string) $current ? " checked='checked'" : '';
+	if ( $display ) {
+		echo $attribute; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Fixed test markup.
 	}
+	return $attribute;
 }
 
 /**

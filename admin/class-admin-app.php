@@ -1,6 +1,6 @@
 <?php
 /**
- * React 管理画面の起動とアセット読み込み。
+ * PHP 設定画面の起動とアセット読み込み。
  *
  * @package RubyMarkupConverter
  */
@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * 既存の設定ページスラッグを維持し、React 設定画面を提供する。
+ * 既存の設定ページスラッグを維持し、PHP 設定画面を提供する。
  */
 final class Admin_App {
 	/**
@@ -88,12 +88,10 @@ final class Admin_App {
 			$asset['version'],
 			true
 		);
-		// 標準コンポーネントと、画面配置・例文用のスタイルを読み込む.
-		wp_enqueue_style( 'wp-components' );
 		wp_enqueue_style(
 			'rubymaco-admin-app',
 			$this->plugin_info->get_directory_url() . 'admin/build/index.css',
-			array( 'wp-components' ),
+			array(),
 			$asset['version']
 		);
 		// 投稿と同じ傍点をプレビューするための描画用スタイルは維持する.
@@ -103,37 +101,14 @@ final class Admin_App {
 			array(),
 			$this->plugin_info->get_version()
 		);
-		// REST API の URL・nonce・ユーザー言語は wp-api-fetch に任せ、初期表示の文言だけを渡す.
-		$messages = Admin_Page_Data::create_default()->get()['messages'];
-		wp_add_inline_script(
-			'rubymaco-admin-app',
-			'window.rubymacoAdmin = ' . wp_json_encode(
-				array(
-					'messages' => $messages,
-				),
-				JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT
-			) . ';',
-			'before'
-		);
 	}
 
-	/** React の描画先を出力する。 */
+	/** 設定フォームを描画する。 */
 	public function render_page(): void {
 		if ( ! current_user_can( Settings_Identifiers::CAPABILITY ) ) {
 			return;
 		}
-		$directory = $this->plugin_info->get_directory_path() . 'admin/build/';
-		if (
-			! is_file( $directory . 'index.js' )
-			|| ! is_file( $directory . 'index.asset.php' )
-			) {
-			echo '<div class="wrap"><p role="alert">';
-			echo esc_html__( 'Unable to load settings.', 'ruby-markup-converter' );
-			echo '</p></div>';
-			return;
-		}
-		echo '<div class="wrap" id="rubymaco-admin-root"><p role="status">';
-		echo esc_html__( 'Loading settings…', 'ruby-markup-converter' );
-		echo '</p></div>';
+		$settings_page_data = Admin_Page_Data::create_default()->get();
+		( new Admin_Settings_View() )->render( $settings_page_data );
 	}
 }

@@ -46,7 +46,7 @@ try {
 	require __DIR__ . '/integration/post-conversion-scope.php';
 	require __DIR__ . '/integration/term-meta-stub.php';
 	require __DIR__ . '/integration/category-conversion-scope-resolver.php';
-	foreach ( array( 'unit/autoload.php', 'unit/plugin-info.php', 'integration/bootstrap.php', 'unit/values.php', 'integration/conversion.php', 'integration/multiple-rules.php', 'integration/settings.php', 'integration/settings-service.php', 'integration/settings-definitions.php', 'integration/settings-page-data.php', 'integration/post-content-filter.php', 'integration/blocks.php', 'integration/shortcode.php', 'integration/frontend-assets.php', 'integration/settings-rest.php', 'integration/admin-app.php' ) as $file ) {
+	foreach ( array( 'unit/autoload.php', 'unit/plugin-info.php', 'integration/bootstrap.php', 'unit/values.php', 'integration/conversion.php', 'integration/multiple-rules.php', 'integration/settings.php', 'integration/settings-service.php', 'integration/settings-definitions.php', 'integration/settings-page-data.php', 'integration/post-content-filter.php', 'integration/blocks.php', 'integration/shortcode.php', 'integration/frontend-assets.php', 'integration/admin-app.php' ) as $file ) {
 		require __DIR__ . '/' . $file;
 	}
 	require __DIR__ . '/integration/category-conversion-scope-settings.php';
