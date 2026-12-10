@@ -4,7 +4,7 @@ Tags: ruby, japanese, typography, block, converter
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.0
+Stable tag: 1.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,10 @@ Uninstalling the plugin removes its saved settings, including the category and p
 7. Preview showing the converted ruby and bouten notation.
 
 == Changelog ==
+
+= 1.4.1 =
+- Fixed: Prefixed the autoloader path variable to avoid potential naming conflicts.
+- Fixed: The recovery notice now appears in Network Admin when the plugin autoloader is missing.
 
 = 1.4.0 =
 - New: When your theme displays standard WordPress excerpts, Ruby Markup Converter removes ruby and bouten notation, leaving only the base text.

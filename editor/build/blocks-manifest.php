@@ -5,7 +5,7 @@ return array(
 		'$schema' => 'https://schemas.wp.org/trunk/block.json',
 		'apiVersion' => 3,
 		'name' => 'rubymaco/content',
-		'version' => '1.4.0',
+		'version' => '1.4.1',
 		'title' => 'Ruby Markup Converter',
 		'category' => 'text',
 		'icon' => 'editor-code',
