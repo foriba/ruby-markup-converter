@@ -9,8 +9,8 @@
         "build:post-settings": "wp-scripts build --source-path=editor/settings/src --output-path=editor/settings/build",
         "start:post-settings": "wp-scripts start --source-path=editor/settings/src --output-path=editor/settings/build",
         "build:blocks": "wp-scripts build --source-path=editor/src --output-path=editor/build --blocks-manifest",
-        "build:admin": "wp-scripts build --source-path=admin/src --output-path=admin/build --webpack-no-externals",
-        "start:admin": "wp-scripts start --source-path=admin/src --output-path=admin/build --webpack-no-externals",
+        "build:admin": "wp-scripts build admin-app=admin/src/admin-app.ts --output-path=admin/build --webpack-no-externals",
+        "start:admin": "wp-scripts start admin-app=admin/src/admin-app.ts --output-path=admin/build --webpack-no-externals",
         "format": "wp-scripts format editor/src editor/settings/src admin/src",
         "lint:js": "wp-scripts lint-js editor/src editor/settings/src admin/src --ext .js,.jsx,.ts,.tsx"
     },

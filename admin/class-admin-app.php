@@ -74,21 +74,21 @@ final class Admin_App {
 		$asset_url = $this->plugin_info->get_directory_url() . 'admin/build/';
 		$version   = $this->plugin_info->get_version();
 
-		if ( is_file( $directory . 'index.js' ) ) {
-			$modified = filemtime( $directory . 'index.js' );
+		if ( is_file( $directory . 'admin-app.js' ) ) {
+			$modified = filemtime( $directory . 'admin-app.js' );
 			wp_enqueue_script(
 				'rubymaco-admin-app',
-				$asset_url . 'index.js',
+				$asset_url . 'admin-app.js',
 				array(),
 				false === $modified ? $version : (string) $modified,
 				true
 			);
 		}
-		if ( is_file( $directory . 'index.css' ) ) {
-			$modified = filemtime( $directory . 'index.css' );
+		if ( is_file( $directory . 'admin-app.css' ) ) {
+			$modified = filemtime( $directory . 'admin-app.css' );
 			wp_enqueue_style(
 				'rubymaco-admin-app',
-				$asset_url . 'index.css',
+				$asset_url . 'admin-app.css',
 				array(),
 				false === $modified ? $version : (string) $modified
 			);

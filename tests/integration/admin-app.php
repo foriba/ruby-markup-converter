@@ -67,20 +67,20 @@ $admin_app->render_page();
 \check_same( '', ob_get_clean(), 'unauthorized request has no root element' );
 unset( $GLOBALS['test_admin_capabilities'] );
 $admin_build_dir = dirname( __DIR__, 2 ) . '/admin/build/';
-foreach ( array( 'index.js', 'index.css' ) as $admin_file ) {
+foreach ( array( 'admin-app.js', 'admin-app.css' ) as $admin_file ) {
 	\check_same( true, is_file( $admin_build_dir . $admin_file ), 'admin build output exists' );
 }
-\check_same( false, is_file( $admin_build_dir . 'index.asset.php' ), 'admin build does not require asset metadata' );
+\check_same( false, is_file( $admin_build_dir . 'admin-app.asset.php' ), 'admin build does not require asset metadata' );
 
 $GLOBALS['test_admin_capabilities'] = array( 'manage_options' => true );
 $admin_app->enqueue_assets( 'settings_page_rubymaco-settings' );
 unset( $GLOBALS['test_admin_capabilities'] );
 list( $admin_script ) = $GLOBALS['test_enqueued_scripts'];
 list( $admin_style )  = $GLOBALS['test_enqueued_styles'];
-\check_same( 'index.js', basename( $admin_script[1] ), 'admin JavaScript is enqueued directly' );
+\check_same( 'admin-app.js', basename( $admin_script[1] ), 'admin JavaScript is enqueued directly' );
 \check_same( array(), $admin_script[2], 'admin JavaScript has no script dependencies' );
-\check_same( (string) filemtime( $admin_build_dir . 'index.js' ), $admin_script[3], 'JavaScript uses its file modification time' );
-\check_same( 'index.css', basename( $admin_style[1] ), 'admin stylesheet is enqueued directly' );
-\check_same( (string) filemtime( $admin_build_dir . 'index.css' ), $admin_style[3], 'stylesheet uses its file modification time' );
+\check_same( (string) filemtime( $admin_build_dir . 'admin-app.js' ), $admin_script[3], 'JavaScript uses its file modification time' );
+\check_same( 'admin-app.css', basename( $admin_style[1] ), 'admin stylesheet is enqueued directly' );
+\check_same( (string) filemtime( $admin_build_dir . 'admin-app.css' ), $admin_style[3], 'stylesheet uses its file modification time' );
 \check_same( 'replace', $GLOBALS['test_style_data']['rubymaco-admin-app']['rtl'] ?? null, 'admin stylesheet is replaced by its RTL version' );
-\check_same( true, is_file( $admin_build_dir . 'index-rtl.css' ), 'RTL stylesheet exists' );
+\check_same( true, is_file( $admin_build_dir . 'admin-app-rtl.css' ), 'RTL stylesheet exists' );
