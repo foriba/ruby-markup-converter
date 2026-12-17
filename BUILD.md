@@ -294,7 +294,7 @@ ZIP内部の最上位は必ず `ruby-markup-converter/` とします。
 
 管理画面のソースは `admin/src/`、生成物は `admin/build/` です。
 配布準備スクリプトも `npm run build` を使うため、両方を生成します。
-ソースは配布から除外し、生成物と依存関係・バージョンを含む `index.asset.php` は配布します。
+ソースは配布から除外します。設定画面は `admin/build/` の JavaScript と CSS を直接読み込みます。
 
 管理画面の「設定 → Ruby Markup Converter」から開きます。
 URLは `/wp-admin/options-general.php?page=rubymaco-settings` です。

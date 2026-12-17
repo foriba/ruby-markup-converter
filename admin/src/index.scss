@@ -70,19 +70,6 @@
  code { background: transparent; padding: 0; font-size: 13px; white-space: pre-wrap; overflow-wrap: anywhere; }
  .rubymaco-output { font-size: 15px; }
  .rubymaco-bouten-style { padding: 20px 0 0; margin-inline-start: 28px; }
- .rubymaco-actions {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 16px;
-  padding: 16px 20px;
-  margin-block: 24px;
-  background: #fff;
-  border: 1px solid #dcdcde;
- }
- .rubymaco-actions p { margin: 0; }
- .rubymaco-actions .button { min-width: 160px; }
  .rubymaco-example-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
  @media (max-width: 600px) {
   .rubymaco-examples { margin-inline-start: 0; padding: 12px; }

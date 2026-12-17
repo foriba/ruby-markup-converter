@@ -67,33 +67,33 @@ final class Admin_App {
 	 * @param string $hook_suffix 現在のページ.
 	 */
 	public function enqueue_assets( string $hook_suffix ): void {
-		if (
-			'' === $this->page_hook
-			|| $hook_suffix !== $this->page_hook
-			|| ! current_user_can( Settings_Identifiers::CAPABILITY )
-		) {
+		if ( '' === $this->page_hook || $hook_suffix !== $this->page_hook || ! current_user_can( Settings_Identifiers::CAPABILITY ) ) {
 			return;
 		}
 		$directory = $this->plugin_info->get_directory_path() . 'admin/build/';
-		if (
-			! is_file( $directory . 'index.asset.php' )
-			|| ! is_file( $directory . 'index.js' ) ) {
-			return;
+		$asset_url = $this->plugin_info->get_directory_url() . 'admin/build/';
+		$version   = $this->plugin_info->get_version();
+
+		if ( is_file( $directory . 'index.js' ) ) {
+			$modified = filemtime( $directory . 'index.js' );
+			wp_enqueue_script(
+				'rubymaco-admin-app',
+				$asset_url . 'index.js',
+				array(),
+				false === $modified ? $version : (string) $modified,
+				true
+			);
 		}
-		$asset = require $directory . 'index.asset.php';
-		wp_enqueue_script(
-			'rubymaco-admin-app',
-			$this->plugin_info->get_directory_url() . 'admin/build/index.js',
-			$asset['dependencies'],
-			$asset['version'],
-			true
-		);
-		wp_enqueue_style(
-			'rubymaco-admin-app',
-			$this->plugin_info->get_directory_url() . 'admin/build/index.css',
-			array(),
-			$asset['version']
-		);
+		if ( is_file( $directory . 'index.css' ) ) {
+			$modified = filemtime( $directory . 'index.css' );
+			wp_enqueue_style(
+				'rubymaco-admin-app',
+				$asset_url . 'index.css',
+				array(),
+				false === $modified ? $version : (string) $modified
+			);
+			wp_style_add_data( 'rubymaco-admin-app', 'rtl', 'replace' );
+		}
 		// 投稿と同じ傍点をプレビューするための描画用スタイルは維持する.
 		wp_enqueue_style(
 			'rubymaco-admin-preview',

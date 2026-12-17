@@ -37,7 +37,9 @@ final class Admin_Settings_View {
 		$compatibility_tab = __( 'Compatibility Settings', 'ruby-markup-converter' );
 		?>
 		<div class="wrap" id="rubymaco-admin-root">
-			<div class="rubymaco-page-header"><h1><?php echo esc_html( $page_title ); ?></h1></div>
+			<div class="rubymaco-page-header">
+				<h1><?php echo esc_html( $page_title ); ?></h1>
+			</div>
 			<div class="rubymaco-settings">
 				<div class="rubymaco-guide">
 					<?php // translators: URL of the user guide for the current language. ?>
@@ -67,10 +69,7 @@ final class Admin_Settings_View {
 						<?php $this->render_markup_rules( $settings_page_data ); ?>
 					</section>
 					<?php $this->render_compatibility( $settings['bouten_rendering_method'] ); ?>
-					<div class="rubymaco-actions">
-						<p role="status" data-save-feedback data-unsaved="<?php echo esc_attr__( 'You have unsaved changes.', 'ruby-markup-converter' ); ?>"><?php echo esc_html__( 'Save when you are done editing these settings.', 'ruby-markup-converter' ); ?></p>
-						<?php submit_button( __( 'Save Settings', 'ruby-markup-converter' ), 'primary', 'submit', false ); ?>
-					</div>
+					<?php submit_button(); ?>
 				</form>
 			</div>
 		</div>

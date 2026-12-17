@@ -80,17 +80,6 @@ if ( form && tabList ) {
 	const previews = form.querySelectorAll< HTMLElement >(
 		'[data-bouten-style][data-bouten-method]'
 	);
-	const feedback = form.querySelector< HTMLElement >(
-		'[data-save-feedback]'
-	);
-	const saveHint = feedback?.textContent ?? '';
-	const snapshot = () => {
-		const fields = new FormData( form );
-		fields.delete( '_wp_http_referer' );
-		return JSON.stringify( Array.from( fields ) );
-	};
-	const saved = snapshot();
-
 	const refresh = () => {
 		const style = form.querySelector< HTMLInputElement >(
 			'[data-bouten-style-choice]:checked'
@@ -104,12 +93,6 @@ if ( form && tabList ) {
 				preview.dataset.boutenStyle !== style ||
 				preview.dataset.boutenMethod !== method;
 		} );
-		if ( feedback ) {
-			feedback.textContent =
-				snapshot() === saved
-					? saveHint
-					: feedback.dataset.unsaved ?? '';
-		}
 	};
 
 	let submitting = false;
