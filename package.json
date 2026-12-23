@@ -9,10 +9,10 @@
         "build:post-settings": "wp-scripts build --source-path=editor/settings/src --output-path=editor/settings/build",
         "start:post-settings": "wp-scripts start --source-path=editor/settings/src --output-path=editor/settings/build",
         "build:blocks": "wp-scripts build --source-path=editor/src --output-path=editor/build --blocks-manifest",
-        "build:admin": "wp-scripts build admin-settings-page=admin/src/admin-settings-page.ts --output-path=admin/build --webpack-no-externals",
-        "start:admin": "wp-scripts start admin-settings-page=admin/src/admin-settings-page.ts --output-path=admin/build --webpack-no-externals",
-        "format": "wp-scripts format editor/src editor/settings/src admin/src",
-        "lint:js": "wp-scripts lint-js editor/src editor/settings/src admin/src --ext .js,.jsx,.ts,.tsx"
+        "build:admin": "wp-scripts build admin-settings-page=admin/settings-page/src/admin-settings-page.ts --output-path=admin/settings-page/build --webpack-no-externals",
+        "start:admin": "wp-scripts start admin-settings-page=admin/settings-page/src/admin-settings-page.ts --output-path=admin/settings-page/build --webpack-no-externals",
+        "format": "wp-scripts format editor/src editor/settings/src admin/settings-page/src",
+        "lint:js": "wp-scripts lint-js editor/src editor/settings/src admin/settings-page/src --ext .js,.jsx,.ts,.tsx"
     },
     "repository": {
         "type": "git",

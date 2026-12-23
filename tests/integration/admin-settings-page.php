@@ -66,7 +66,7 @@ ob_start();
 $settings_page->render_page();
 \check_same( '', ob_get_clean(), 'unauthorized request has no root element' );
 unset( $GLOBALS['test_admin_capabilities'] );
-$admin_build_dir = dirname( __DIR__, 2 ) . '/admin/build/';
+$admin_build_dir = dirname( __DIR__, 2 ) . '/admin/settings-page/build/';
 foreach ( array( 'admin-settings-page.js', 'admin-settings-page.css' ) as $admin_file ) {
 	\check_same( true, is_file( $admin_build_dir . $admin_file ), 'admin build output exists' );
 }

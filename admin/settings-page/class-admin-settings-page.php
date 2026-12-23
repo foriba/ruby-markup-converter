@@ -70,8 +70,8 @@ final class Admin_Settings_Page {
 		if ( '' === $this->page_hook || $hook_suffix !== $this->page_hook || ! current_user_can( Settings_Identifiers::CAPABILITY ) ) {
 			return;
 		}
-		$directory = $this->plugin_info->get_directory_path() . 'admin/build/';
-		$asset_url = $this->plugin_info->get_directory_url() . 'admin/build/';
+		$directory = $this->plugin_info->get_directory_path() . 'admin/settings-page/build/';
+		$asset_url = $this->plugin_info->get_directory_url() . 'admin/settings-page/build/';
 		$version   = $this->plugin_info->get_version();
 
 		if ( is_file( $directory . 'admin-settings-page.js' ) ) {

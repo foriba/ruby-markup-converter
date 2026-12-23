@@ -37,7 +37,7 @@ TODO.md
 /scripts
 /editor/src
 /editor/settings/src
-/admin/src
+/admin/settings-page/src
 /types
 *.css.map
 *.scss

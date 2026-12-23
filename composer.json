@@ -22,10 +22,10 @@
     },
     "autoload": {
         "classmap": [
-            "admin/class-admin-settings-page.php",
+            "admin/settings-page/class-admin-settings-page.php",
             "admin/class-admin-post-settings.php",
-            "admin/class-admin-settings-page-data.php",
-            "admin/class-admin-settings-page-view.php",
+            "admin/settings-page/class-admin-settings-page-data.php",
+            "admin/settings-page/class-admin-settings-page-view.php",
             "admin/class-admin-category-controller.php",
             "includes/class-bootstrap.php",
             "includes/class-plugin-info.php",

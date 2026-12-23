@@ -292,14 +292,14 @@ ZIP内部の最上位は必ず `ruby-markup-converter/` とします。
 - `npm start`: ブロックの変更を監視。
 - `npm run start:admin`: 管理画面の変更を監視。
 
-管理画面のソースは `admin/src/admin-settings-page.ts` と `admin/src/admin-settings-page.css` です。
+管理画面のソースは `admin/settings-page/src/admin-settings-page.ts` と `admin/settings-page/src/admin-settings-page.css` です。
 配布準備スクリプトも `npm run build` を使うため、両方を生成します。
-ソースは配布から除外します。設定画面は `admin/build/admin-settings-page.js` と `admin/build/admin-settings-page.css` を読み込みます。
-RTL の管理画面では、WordPress が `admin/build/admin-settings-page-rtl.css` に切り替えます。
+ソースは配布から除外します。設定画面は `admin/settings-page/build/admin-settings-page.js` と `admin/settings-page/build/admin-settings-page.css` を読み込みます。
+RTL の管理画面では、WordPress が `admin/settings-page/build/admin-settings-page-rtl.css` に切り替えます。
 
 管理画面の「設定 → Ruby Markup Converter」から開きます。
 URLは `/wp-admin/options-general.php?page=rubymaco-settings` です。
-フォームは `admin/class-admin-settings-page-view.php` で描画し、WordPress 標準の `options.php` に送信します。
+フォームは `admin/settings-page/class-admin-settings-page-view.php` で描画し、WordPress 標準の `options.php` に送信します。
 保存キー・保存値は従来のものを維持しており、保存後は設定画面に戻ります。
 
 PHP で変換例を生成します。傍点の種類や描画方式を変更すると、TypeScript が表示する例を切り替えます。
