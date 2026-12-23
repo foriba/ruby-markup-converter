@@ -211,7 +211,7 @@ final class Admin_Settings_Page_View {
 		$enabled   = in_array( $rule['id'], $settings['enabled_rule_ids'], true );
 		$choice_id = 'rubymaco-rule-' . $rule['id'];
 		?>
-		<article class="rubymaco-rule">
+		<div class="rubymaco-rule">
 			<div class="rubymaco-choice">
 				<input
 					id="<?php echo esc_attr( $choice_id ); ?>"
@@ -238,7 +238,7 @@ final class Admin_Settings_Page_View {
 					<?php $this->render_rule_example( $example, $previews[ $index ], 'bouten' === $rule['type'], $settings ); ?>
 				<?php endforeach; ?>
 			</div>
-		</article>
+		</div>
 		<?php
 	}
 
