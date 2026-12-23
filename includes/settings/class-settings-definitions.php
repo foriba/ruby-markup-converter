@@ -105,15 +105,12 @@ final class Settings_Definitions {
 					__( 'If you edit a category under Posts > Categories and check “Convert the full text of posts in this category and its descendants.” in the Ruby Markup Converter section, markup throughout posts in that category and its child categories is converted.', 'ruby-markup-converter' ),
 					__( 'If you put text in a Ruby Markup Converter block or wrap it in [rubymaco]...[/rubymaco] shortcode tags, that text is converted.', 'ruby-markup-converter' ),
 				),
-				'description_note'  => __( 'If you select “Do not convert this post” or “Do not convert this page” in the Ruby Markup Converter panel in the editor, that choice takes precedence. Even if the post belongs to a category selected for conversion, its markup is displayed as written without conversion. The same applies to markup inside a Ruby Markup Converter block or wrapped in [rubymaco]...[/rubymaco].', 'ruby-markup-converter' ),
+				'description_note'  => __( 'However, if you select “Do not convert this post” or “Do not convert this page” in the Ruby Markup Converter panel in the editor, that choice takes precedence. Even if the post belongs to a category selected for conversion, its markup is displayed as written without conversion. The same applies to markup inside a Ruby Markup Converter block or wrapped in [rubymaco]...[/rubymaco].', 'ruby-markup-converter' ),
 			),
 			Conversion_Mode::ALL      => array(
-				'label'       => __( 'Apply to Entire Post Content', 'ruby-markup-converter' ), // ja-jp: '投稿本文全体に適用'.
-				'description' => __(
-					'Converts enabled markup throughout the content of all posts and pages, regardless of category settings. If you disable conversion for a post or page in the Ruby Markup Converter panel in the editor, its markup is left as written, including inside Ruby Markup Converter blocks and [rubymaco] shortcodes. Text anywhere in the content that matches an enabled markup rule may be converted unintentionally.',
-					// ja-jp: 'カテゴリーの設定にかかわらず、すべての投稿・固定ページで本文全体の有効な記法を変換します。編集画面の「Ruby Markup Converter」パネルで「変換しない」を選んだ投稿・固定ページでは、Ruby Markup Converter ブロックや [rubymaco] ショートコードの中も記法のまま表示します。本文中の文字列が有効な記法と一致すると、意図しない箇所も変換されることがあります。'.
-					'ruby-markup-converter'
-				),
+				'label'            => __( 'Apply to Entire Post Content', 'ruby-markup-converter' ), // ja-jp: '投稿本文全体に適用'.
+				'description'      => __( 'Enabled ruby and bouten markup is converted throughout the content of all posts and pages.', 'ruby-markup-converter' ),
+				'description_note' => __( 'However, if you select “Do not convert this post” or “Do not convert this page” in the Ruby Markup Converter panel in the editor, the markup in that post or page is displayed as written without conversion. The same applies to markup inside a Ruby Markup Converter block or wrapped in [rubymaco]...[/rubymaco].', 'ruby-markup-converter' ),
 			),
 		);
 	}

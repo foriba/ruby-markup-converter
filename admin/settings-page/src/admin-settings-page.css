@@ -97,6 +97,10 @@
 	line-height: inherit;
 }
 
+#rubymaco-admin-root .rubymaco-scope-details > p + p {
+	margin-block-start: 8px;
+}
+
 #rubymaco-admin-root .rubymaco-scope-details > ul {
 	list-style: disc outside;
 	margin-block: 8px;

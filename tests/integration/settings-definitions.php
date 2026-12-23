@@ -25,6 +25,9 @@ foreach ( array(
 			$choice_keys = array_merge( $choice_keys, array( 'description_items', 'description_note' ) );
 			check_same( 3, count( $definition_choice['description_items'] ), 'selected scope explains three ways to enable conversion' );
 			check_same( true, '' !== $definition_choice['description_note'], 'selected scope explains the per-post override' );
+		} elseif ( 'apply_modes' === $definition_key && Conversion_Mode::ALL === $definition_choice['value'] ) {
+			$choice_keys[] = 'description_note';
+			check_same( true, '' !== $definition_choice['description_note'], 'full scope explains the per-post override' );
 		}
 		check_same( $choice_keys, array_keys( $definition_choice ), 'choice has no selected state' );
 		check_same( true, is_string( $definition_choice['label'] ) && '' !== $definition_choice['label'], 'choice has a label' );
