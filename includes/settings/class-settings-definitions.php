@@ -12,7 +12,6 @@ namespace Foriba\RubyMarkupConverter\Settings;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Value\Conversion_Mode;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,13 +54,10 @@ final class Settings_Definitions {
 	/**
 	 * 選択肢と記法を定義順の一覧で返す。
 	 *
-	 * 管理画面の起動処理に依存せず、REST リクエストでも呼び出せる。
-	 *
 	 * @return array{
 	 *     apply_modes:array<int, array{value:string, label:string, description:string}>,
 	 *     markup_rules:array<int, array{id:string, type:string, titles:string[], description:string, examples:string[]}>,
-	 *     bouten_styles:array<int, array{value:string, label:string, description:string}>,
-	 *     bouten_rendering_methods:array<int, array{value:string, label:string, description:string}>
+	 *     bouten_styles:array<int, array{value:string, label:string, description:string}>
 	 * } definitions の中身。文言は取得時の言語に従う.
 	 */
 	public function get(): array {
@@ -76,21 +72,10 @@ final class Settings_Definitions {
 			);
 		}
 
-		$rendering_methods = $this->prepare_choices( $this->get_bouten_rendering_methods() );
-		foreach ( $rendering_methods as $index => $method ) {
-			if ( Bouten_Rendering_Method::CUSTOM === $method['value'] ) {
-				$rendering_methods[ $index ]['description'] .= ' ' . __(
-					'This compatibility option may be removed in a future version.',
-					'ruby-markup-converter'
-				);
-			}
-		}
-
 		return array(
-			'apply_modes'              => $this->prepare_choices( $this->get_apply_modes() ),
-			'markup_rules'             => $markup_rules,
-			'bouten_styles'            => $this->prepare_choices( $this->get_bouten_styles() ),
-			'bouten_rendering_methods' => $rendering_methods,
+			'apply_modes'   => $this->prepare_choices( $this->get_apply_modes() ),
+			'markup_rules'  => $markup_rules,
+			'bouten_styles' => $this->prepare_choices( $this->get_bouten_styles() ),
 		);
 	}
 
@@ -141,35 +126,6 @@ final class Settings_Definitions {
 			),
 			Bouten_Style::SESAME => array(
 				'label' => __( 'sesame', 'ruby-markup-converter' ), // ja-jp: 'ゴマ点'.
-			),
-		);
-	}
-
-	/**
-	 * 傍点描画方式の定義一覧を返す。
-	 *
-	 * 配列キーは保存値として使用する傍点描画方式ID。
-	 *
-	 * @return array<string, array{
-	 *     label:string,
-	 *     description:string
-	 * }>
-	 */
-	public function get_bouten_rendering_methods(): array {
-		return array(
-			Bouten_Rendering_Method::TEXT_EMPHASIS => array(
-				'label'       => __( 'CSS text-emphasis', 'ruby-markup-converter' ), // ja-jp: 'CSS text-emphasis'.
-				'description' => __(
-					'Renders bouten marks using the CSS text-emphasis property. This is the standard rendering method, but the appearance may vary slightly between browsers.',
-					'ruby-markup-converter'
-				), // ja-jp: 'CSS の text-emphasis プロパティを使用して傍点を描画します。標準的な描画方式ですが、表示はブラウザによってわずかに異なる場合があります。'.
-			),
-			Bouten_Rendering_Method::CUSTOM        => array(
-				'label'       => __( 'Custom Renderer', 'ruby-markup-converter' ), // ja-jp: '独自実装'.
-				'description' => __(
-					'Renders bouten marks by wrapping each character in separate HTML elements. Use this when you want finer control over positioning and appearance via CSS.',
-					'ruby-markup-converter'
-				), // ja-jp: '文字ごとにHTMLを分けて傍点を描画します。CSSによる位置調整や見た目を細かく調整したい場合に使用します。'.
 			),
 		);
 	}

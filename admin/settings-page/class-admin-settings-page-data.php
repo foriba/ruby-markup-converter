@@ -33,8 +33,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     definitions:array{
  *         apply_modes:array<int, array{value:string, label:string, description:string}>,
  *         markup_rules:array<int, array{id:string, type:string, titles:string[], description:string, examples:string[]}>,
- *         bouten_styles:array<int, array{value:string, label:string, description:string}>,
- *         bouten_rendering_methods:array<int, array{value:string, label:string, description:string}>
+ *         bouten_styles:array<int, array{value:string, label:string, description:string}>
  *     },
  *     previews:array<string, array<int, list<array{style:string, method:string, html:string}>>>
  * }
@@ -97,7 +96,7 @@ final class Admin_Settings_Page_Data {
 		foreach ( $definitions['markup_rules'] as $rule ) {
 			$transform_rules = $registry->transform_rules_for( array( $rule['id'] ) );
 			$styles          = 'bouten' === $rule['type'] ? array_column( $definitions['bouten_styles'], 'value' ) : array( $settings['bouten_style'] );
-			$methods         = 'bouten' === $rule['type'] ? array_column( $definitions['bouten_rendering_methods'], 'value' ) : array( $settings['bouten_rendering_method'] );
+			$methods         = 'bouten' === $rule['type'] ? Bouten_Rendering_Method::values() : array( $settings['bouten_rendering_method'] );
 			foreach ( $rule['examples'] as $index => $example ) {
 				$sample = $renderer->render_text( $example );
 				foreach ( $styles as $style ) {
