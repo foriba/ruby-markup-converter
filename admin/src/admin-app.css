@@ -215,6 +215,15 @@
 	clip-path: inset(50%);
 }
 
+#rubymaco-admin-root .rubymaco-guide-icon::after {
+	content: "\f504";
+	font-family: dashicons;
+	display: inline-block;
+	margin-inline-start: 0.2em;
+	vertical-align: -0.15em;
+	text-decoration: none;
+}
+
 @media (max-width: 600px) {
 	#rubymaco-admin-root .rubymaco-examples {
 		margin-inline-start: 0;

@@ -53,8 +53,8 @@ final class Admin_Settings_View {
 						rel="noopener noreferrer"
 					>
 						<?php echo esc_html__( 'Ruby Markup Converter User Guide', 'ruby-markup-converter' ); ?>
-						<span aria-hidden="true">↗</span>
-							<span class="screen-reader-text"> <?php echo esc_html__( '(opens in a new tab)', 'ruby-markup-converter' ); ?></span>
+						<span class="rubymaco-guide-icon" aria-hidden="true"></span>
+						<span class="screen-reader-text"> <?php echo esc_html__( '(opens in a new tab)', 'ruby-markup-converter' ); ?></span>
 					</a>
 				</div>
 				<nav class="nav-tab-wrapper" aria-label="<?php echo esc_attr( $page_title ); ?>">
