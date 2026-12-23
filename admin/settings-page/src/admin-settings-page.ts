@@ -123,5 +123,7 @@ if ( form && tabList ) {
 		submitting = false;
 		refresh();
 	} );
-	form.addEventListener( 'change', refresh );
+	form.querySelectorAll(
+		'[data-bouten-style-choice], [data-bouten-custom]'
+	).forEach( ( input ) => input.addEventListener( 'change', refresh ) );
 }
