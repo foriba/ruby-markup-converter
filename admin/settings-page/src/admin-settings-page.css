@@ -58,9 +58,27 @@
 
 #rubymaco-admin-root .rubymaco-choice {
 	display: flex;
-	align-items: baseline;
+	align-items: flex-start;
 	gap: 8px;
 	margin: 12px 0;
+}
+
+#rubymaco-admin-root .rubymaco-choice > input {
+	position: relative;
+	/* Center the control on the first line, even when the title wraps. */
+	inset-block-start: 0.5lh;
+	transform: translateY(-50%);
+	margin-block-start: 0;
+	line-height: inherit;
+}
+
+#rubymaco-admin-root label.rubymaco-choice {
+	cursor: pointer;
+}
+
+#rubymaco-admin-root .rubymaco-choice-title {
+	font-weight: 600;
+	vertical-align: baseline;
 	cursor: pointer;
 }
 
@@ -68,38 +86,6 @@
 	display: block;
 	margin-top: 4px;
 	font-weight: normal;
-}
-
-#rubymaco-admin-root input.rubymaco-switch {
-	width: 36px;
-	height: 20px;
-	margin-top: 0;
-	border-radius: 10px;
-	background: #fff;
-	flex: 0 0 auto;
-}
-
-#rubymaco-admin-root input.rubymaco-switch::before {
-	content: "";
-	display: block;
-	width: 12px;
-	height: 12px;
-	margin: 3px;
-	border-radius: 50%;
-	background: #50575e;
-}
-
-#rubymaco-admin-root input.rubymaco-switch:checked {
-	border-color: var(--wp-admin-theme-color, #2271b1);
-	background: var(--wp-admin-theme-color, #2271b1);
-}
-
-#rubymaco-admin-root input.rubymaco-switch:checked::before {
-	content: "";
-	float: none;
-	margin: 3px;
-	margin-inline-start: 19px;
-	background: #fff;
 }
 
 #rubymaco-admin-root [hidden] {
@@ -163,7 +149,8 @@
 	border-bottom: 0;
 }
 
-#rubymaco-admin-root .rubymaco-rule label {
+#rubymaco-admin-root .rubymaco-rule .rubymaco-choice-title,
+#rubymaco-admin-root .rubymaco-rule .description {
 	white-space: pre-line;
 }
 

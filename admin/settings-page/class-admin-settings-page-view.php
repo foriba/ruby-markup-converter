@@ -102,20 +102,23 @@ final class Admin_Settings_Page_View {
 				<?php echo esc_html__( 'Conversion Scope', 'ruby-markup-converter' ); ?>
 			</h2>
 			<?php foreach ( $apply_modes as $choice ) : ?>
-				<label class="rubymaco-choice">
+				<?php $choice_id = 'rubymaco-scope-' . $choice['value']; ?>
+				<div class="rubymaco-choice">
 					<input
+						id="<?php echo esc_attr( $choice_id ); ?>"
+						aria-describedby="<?php echo esc_attr( $choice_id ); ?>-description"
 						type="radio"
 						name="<?php echo esc_attr( Option_Keys::CONVERSION_MODE ); ?>"
 						value="<?php echo esc_attr( $choice['value'] ); ?>"
 						<?php checked( $apply_mode, $choice['value'] ); ?>
 					>
-					<span>
-						<strong><?php echo esc_html( $choice['label'] ); ?></strong>
-						<span class="description">
+					<div>
+						<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( $choice['label'] ); ?></label>
+						<span class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
 							<?php echo esc_html( $choice['description'] ); ?>
 						</span>
-					</span>
-				</label>
+					</div>
+				</div>
 			<?php endforeach; ?>
 		</fieldset>
 		<?php
@@ -198,18 +201,24 @@ final class Admin_Settings_Page_View {
 	 * @phpstan-param array{enabled_rule_ids:string[], bouten_style:string, bouten_rendering_method:string, ...} $settings
 	 */
 	private function render_markup_rule( array $rule, array $previews, array $settings ): void {
-		$enabled = in_array( $rule['id'], $settings['enabled_rule_ids'], true );
+		$enabled   = in_array( $rule['id'], $settings['enabled_rule_ids'], true );
+		$choice_id = 'rubymaco-rule-' . $rule['id'];
 		?>
 		<article class="rubymaco-rule">
-			<label class="rubymaco-choice">
+			<div class="rubymaco-choice">
 				<input
+					id="<?php echo esc_attr( $choice_id ); ?>"
+					aria-describedby="<?php echo esc_attr( $choice_id ); ?>-description"
 					type="checkbox"
 					name="<?php echo esc_attr( Option_Keys::ENABLED_MARKUP_RULES ); ?>[]"
 					value="<?php echo esc_attr( $rule['id'] ); ?>"
 					<?php checked( $enabled ); ?>
 				>
-				<span><strong><?php echo esc_html( implode( "\n", $rule['titles'] ) ); ?></strong><span class="description"><?php echo esc_html( $rule['description'] ); ?></span></span>
-			</label>
+				<div>
+					<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( implode( "\n", $rule['titles'] ) ); ?></label>
+					<span class="description" id="<?php echo esc_attr( $choice_id ); ?>-description"><?php echo esc_html( $rule['description'] ); ?></span>
+				</div>
+			</div>
 			<div class="rubymaco-examples">
 				<div class="rubymaco-example-head" aria-hidden="true">
 					<span><?php echo esc_html__( 'Markup Example', 'ruby-markup-converter' ); ?></span>
@@ -298,24 +307,24 @@ final class Admin_Settings_Page_View {
 				name="<?php echo esc_attr( Option_Keys::BOUTEN_RENDERING_METHOD ); ?>"
 				value="<?php echo esc_attr( Bouten_Rendering_Method::TEXT_EMPHASIS ); ?>"
 			>
-			<label class="rubymaco-choice">
+			<div class="rubymaco-choice">
 				<input
+					id="rubymaco-custom-rendering"
+					aria-describedby="rubymaco-custom-rendering-description"
 					type="checkbox"
-					role="switch"
-					class="rubymaco-switch"
 					name="<?php echo esc_attr( Option_Keys::BOUTEN_RENDERING_METHOD ); ?>"
 					value="<?php echo esc_attr( Bouten_Rendering_Method::CUSTOM ); ?>"
 					data-bouten-custom
 					data-default-method="<?php echo esc_attr( Bouten_Rendering_Method::TEXT_EMPHASIS ); ?>"
 					<?php checked( $rendering_method, Bouten_Rendering_Method::CUSTOM ); ?>
 				>
-				<span>
-					<strong><?php echo esc_html__( 'Use custom rendering (deprecated)', 'ruby-markup-converter' ); ?></strong>
-					<span class="description">
+				<div>
+					<label class="rubymaco-choice-title" for="rubymaco-custom-rendering"><?php echo esc_html__( 'Use custom rendering (deprecated)', 'ruby-markup-converter' ); ?></label>
+					<span class="description" id="rubymaco-custom-rendering-description">
 						<?php echo esc_html__( 'Render bouten using a custom method. Normally, leave this disabled. This method may be removed in a future version.', 'ruby-markup-converter' ); ?>
 					</span>
-				</span>
-			</label>
+				</div>
+			</div>
 		</section>
 		<?php
 	}
