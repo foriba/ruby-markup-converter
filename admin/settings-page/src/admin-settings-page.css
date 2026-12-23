@@ -145,7 +145,7 @@
 	min-width: 0;
 }
 
-#rubymaco-admin-root .rubymaco-rule:last-child {
+#rubymaco-admin-root .rubymaco-rule:last-of-type {
 	border-bottom: 0;
 }
 
@@ -190,8 +190,18 @@
 }
 
 #rubymaco-admin-root .rubymaco-bouten-style {
-	padding: 20px 0 0;
-	margin-inline-start: 28px;
+	padding: 8px 0 0;
+	margin-inline-start: 48px;
+}
+
+#rubymaco-admin-root .rubymaco-bouten-style > .description {
+	margin-block: 0;
+	margin-inline-start: 1em;
+}
+
+#rubymaco-admin-root .rubymaco-bouten-style > .rubymaco-choice {
+	margin-block: 8px;
+	margin-inline-start: 1em;
 }
 
 #rubymaco-admin-root .rubymaco-example-label {
@@ -217,7 +227,7 @@
 		padding: 12px;
 	}
 	#rubymaco-admin-root .rubymaco-bouten-style {
-		margin-inline-start: 0;
+		margin-inline-start: 20px;
 	}
 	#rubymaco-admin-root .rubymaco-example-head {
 		display: none;
