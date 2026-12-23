@@ -23,7 +23,7 @@
     "autoload": {
         "classmap": [
             "admin/settings-page/class-admin-settings-page.php",
-            "admin/class-admin-post-settings.php",
+            "editor/settings/class-post-conversion-settings.php",
             "admin/settings-page/class-admin-settings-page-data.php",
             "admin/settings-page/class-admin-settings-page-view.php",
             "admin/class-admin-category-controller.php",
