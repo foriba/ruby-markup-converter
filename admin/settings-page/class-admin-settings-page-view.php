@@ -159,11 +159,8 @@ final class Admin_Settings_Page_View {
 							continue;
 						}
 						?>
-						<?php $this->render_markup_rule( $rule, $settings_page_data['previews'][ $rule['id'] ], $settings ); ?>
+						<?php $this->render_markup_rule( $rule, $settings_page_data['previews'][ $rule['id'] ], $settings, $definitions['bouten_styles'] ); ?>
 					<?php endforeach; ?>
-					<?php if ( 'bouten' === $rule_type ) : ?>
-						<?php $this->render_bouten_style( $settings['bouten_style'], $definitions['bouten_styles'] ); ?>
-					<?php endif; ?>
 				</section>
 			<?php endforeach; ?>
 		</section>
@@ -180,11 +177,8 @@ final class Admin_Settings_Page_View {
 		?>
 		<fieldset class="rubymaco-bouten-style">
 			<legend>
-				<strong><?php echo esc_html__( 'Bouten Style', 'ruby-markup-converter' ); ?></strong>
+				<?php echo esc_html__( 'Bouten Mark', 'ruby-markup-converter' ); ?>
 			</legend>
-			<p class="description">
-				<?php echo esc_html__( 'Select the mark used for bouten markup.', 'ruby-markup-converter' ); ?>
-			</p>
 			<?php foreach ( $bouten_styles as $style ) : ?>
 				<label class="rubymaco-choice">
 					<input
@@ -207,11 +201,13 @@ final class Admin_Settings_Page_View {
 	 * @param array $rule 記法の定義.
 	 * @param array $previews 例文ごとの変換例.
 	 * @param array $settings 選択されている設定.
+	 * @param array $bouten_styles 傍点の種類の選択肢.
+	 * @phpstan-param array<int, array{value:string, label:string, description:string}> $bouten_styles
 	 * @phpstan-param array{id:string, type:string, titles:string[], description:string, examples:string[]} $rule
 	 * @phpstan-param array<int, list<array{style:string, method:string, html:string}>> $previews
 	 * @phpstan-param array{enabled_rule_ids:string[], bouten_style:string, bouten_rendering_method:string, ...} $settings
 	 */
-	private function render_markup_rule( array $rule, array $previews, array $settings ): void {
+	private function render_markup_rule( array $rule, array $previews, array $settings, array $bouten_styles ): void {
 		$enabled   = in_array( $rule['id'], $settings['enabled_rule_ids'], true );
 		$choice_id = 'rubymaco-rule-' . $rule['id'];
 		?>
@@ -230,6 +226,9 @@ final class Admin_Settings_Page_View {
 					<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description"><?php echo esc_html( $rule['description'] ); ?></p>
 				</div>
 			</div>
+			<?php if ( 'bouten' === $rule['type'] ) : ?>
+				<?php $this->render_bouten_style( $settings['bouten_style'], $bouten_styles ); ?>
+			<?php endif; ?>
 			<div class="rubymaco-examples">
 				<div class="rubymaco-example-head" aria-hidden="true">
 					<span><?php echo esc_html__( 'Markup Example', 'ruby-markup-converter' ); ?></span>

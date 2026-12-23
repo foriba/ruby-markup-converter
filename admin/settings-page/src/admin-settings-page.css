@@ -153,7 +153,7 @@
 }
 
 #rubymaco-admin-root .rubymaco-rule .rubymaco-choice-title,
-#rubymaco-admin-root .rubymaco-rule .description {
+#rubymaco-admin-root .rubymaco-rule .rubymaco-choice .description {
 	white-space: pre-line;
 }
 
@@ -193,13 +193,13 @@
 }
 
 #rubymaco-admin-root .rubymaco-bouten-style {
-	padding: 8px 0 0;
+	padding: 0;
+	margin-block-start: 28px;
 	margin-inline-start: 48px;
 }
 
-#rubymaco-admin-root .rubymaco-bouten-style > .description {
-	margin-block: 0;
-	margin-inline-start: 1em;
+#rubymaco-admin-root .rubymaco-bouten-style > legend {
+	font-weight: 600;
 }
 
 #rubymaco-admin-root .rubymaco-bouten-style > .rubymaco-choice {
