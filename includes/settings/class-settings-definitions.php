@@ -55,7 +55,7 @@ final class Settings_Definitions {
 	 * 選択肢と記法を定義順の一覧で返す。
 	 *
 	 * @return array{
-	 *     apply_modes:array<int, array{value:string, label:string, description:string}>,
+	 *     apply_modes:array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}>,
 	 *     markup_rules:array<int, array{id:string, type:string, titles:string[], description:string, examples:string[]}>,
 	 *     bouten_styles:array<int, array{value:string, label:string, description:string}>
 	 * } definitions の中身。文言は取得時の言語に従う.
@@ -86,24 +86,32 @@ final class Settings_Definitions {
 	 *
 	 * @return array<string, array{
 	 *     label:string,
-	 *     description:string
+	 *     description:string,
+	 *     description_items?:string[],
+	 *     description_note?:string
 	 * }>
 	 */
 	public function get_apply_modes(): array {
 		return array(
 			Conversion_Mode::SELECTED => array(
-				'label'       => __( 'Apply Only Within Selected Areas', 'ruby-markup-converter' ), // ja-jp: '指定範囲内のみ適用'.
-				'description' => __(
-					'Converts the full text of posts in categories selected on the category screen, and of posts and pages set to convert their full text in the editor. Markup in Ruby Markup Converter blocks and [rubymaco] shortcodes is also converted. See the user guide for details.',
-					// ja-jp: 'カテゴリー画面で選択したカテゴリーの投稿と、編集画面で本文全体の変換を選んだ投稿・固定ページは、本文全体を変換します。Ruby Markup Converter ブロックと [rubymaco] ショートコード内の記法も変換されます。詳しくはユーザーガイドをご覧ください。'.
+				'label'             => __( 'Apply Only Within Selected Areas', 'ruby-markup-converter' ), // ja-jp: '指定範囲内のみ適用'.
+				'description'       => __(
+					'Markup stays as written unless you specify where to convert it.',
+					// ja-jp: '変換する場所を何も指定しなければ、ルビ・傍点の記法はそのまま表示されます。'.
 					'ruby-markup-converter'
 				),
+				'description_items' => array(
+					__( 'If you select “Convert the full text of this post” or “Convert the full text of this page” in the Ruby Markup Converter panel in the editor, markup throughout that post or page is converted.', 'ruby-markup-converter' ),
+					__( 'If you edit a category under Posts > Categories and check “Convert the full text of posts in this category and its descendants.” in the Ruby Markup Converter section, markup throughout posts in that category and its child categories is converted.', 'ruby-markup-converter' ),
+					__( 'If you put text in a Ruby Markup Converter block or wrap it in [rubymaco]...[/rubymaco] shortcode tags, that text is converted.', 'ruby-markup-converter' ),
+				),
+				'description_note'  => __( 'If you select “Do not convert this post” or “Do not convert this page” in the Ruby Markup Converter panel in the editor, that choice takes precedence. Even if the post belongs to a category selected for conversion, its markup is displayed as written without conversion. The same applies to markup inside a Ruby Markup Converter block or wrapped in [rubymaco]...[/rubymaco].', 'ruby-markup-converter' ),
 			),
 			Conversion_Mode::ALL      => array(
 				'label'       => __( 'Apply to Entire Post Content', 'ruby-markup-converter' ), // ja-jp: '投稿本文全体に適用'.
 				'description' => __(
-					'Converts markup throughout all posts and pages, except those set not to be converted. This is convenient, but unintended text may also be converted and long posts may take more processing.',
-					// ja-jp: '変換しないを選んだものを除き、すべての投稿・固定ページで本文全体の記法を変換します。手軽ですが、意図しない箇所まで変換されたり、長い投稿では処理が増えたりする場合があります。'.
+					'Converts enabled markup throughout the content of all posts and pages, regardless of category settings. If you disable conversion for a post or page in the Ruby Markup Converter panel in the editor, its markup is left as written, including inside Ruby Markup Converter blocks and [rubymaco] shortcodes. Text anywhere in the content that matches an enabled markup rule may be converted unintentionally.',
+					// ja-jp: 'カテゴリーの設定にかかわらず、すべての投稿・固定ページで本文全体の有効な記法を変換します。編集画面の「Ruby Markup Converter」パネルで「変換しない」を選んだ投稿・固定ページでは、Ruby Markup Converter ブロックや [rubymaco] ショートコードの中も記法のまま表示します。本文中の文字列が有効な記法と一致すると、意図しない箇所も変換されることがあります。'.
 					'ruby-markup-converter'
 				),
 			),
@@ -133,16 +141,19 @@ final class Settings_Definitions {
 	/**
 	 * 保存値をキーとした定義を、統一した項目を持つ連番配列にする。
 	 *
-	 * @param array<string, array{label:string, description?:string}> $definitions 表示定義.
-	 * @return array<int, array{value:string, label:string, description:string}> 表示順の選択肢.
+	 * @param array<string, array{label:string, description?:string, description_items?:string[], description_note?:string}> $definitions 表示定義.
+	 * @return array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}> 表示順の選択肢.
 	 */
 	private function prepare_choices( array $definitions ): array {
 		$choices = array();
 		foreach ( $definitions as $value => $definition ) {
-			$choices[] = array(
-				'value'       => $value,
-				'label'       => $definition['label'],
-				'description' => $definition['description'] ?? '',
+			$choices[] = array_merge(
+				array(
+					'value'       => $value,
+					'label'       => $definition['label'],
+					'description' => '',
+				),
+				$definition
 			);
 		}
 		return $choices;

@@ -91,8 +91,8 @@ final class Admin_Settings_Page_View {
 	/**
 	 * 適用範囲の選択肢を描画する。
 	 *
-	 * @param string                                                            $apply_mode 現在の適用範囲.
-	 * @param array<int, array{value:string, label:string, description:string}> $apply_modes 適用範囲の選択肢.
+	 * @param string                                                                                                                   $apply_mode 現在の適用範囲.
+	 * @param array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}> $apply_modes 適用範囲の選択肢.
 	 */
 	private function render_conversion_scope( string $apply_mode, array $apply_modes ): void {
 		?>
@@ -113,9 +113,25 @@ final class Admin_Settings_Page_View {
 					>
 					<div>
 						<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( $choice['label'] ); ?></label>
-						<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
-							<?php echo esc_html( $choice['description'] ); ?>
-						</p>
+						<?php if ( isset( $choice['description_items'] ) || isset( $choice['description_note'] ) ) : ?>
+							<div class="description rubymaco-scope-details" id="<?php echo esc_attr( $choice_id ); ?>-description">
+								<p><?php echo esc_html( $choice['description'] ); ?></p>
+								<?php if ( ! empty( $choice['description_items'] ) ) : ?>
+									<ul>
+										<?php foreach ( $choice['description_items'] as $item ) : ?>
+											<li><?php echo esc_html( $item ); ?></li>
+										<?php endforeach; ?>
+									</ul>
+								<?php endif; ?>
+								<?php if ( isset( $choice['description_note'] ) ) : ?>
+									<p><?php echo esc_html( $choice['description_note'] ); ?></p>
+								<?php endif; ?>
+							</div>
+						<?php else : ?>
+							<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
+								<?php echo esc_html( $choice['description'] ); ?>
+							</p>
+						<?php endif; ?>
 					</div>
 				</div>
 			<?php endforeach; ?>

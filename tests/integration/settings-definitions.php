@@ -20,7 +20,13 @@ foreach ( array(
 ) as $definition_key => $definition_values ) {
 	check_same( $definition_values, array_column( $definitions_data[ $definition_key ], 'value' ), 'choices match allowed values' );
 	foreach ( $definitions_data[ $definition_key ] as $definition_choice ) {
-		check_same( array( 'value', 'label', 'description' ), array_keys( $definition_choice ), 'choice has no selected state' );
+		$choice_keys = array( 'value', 'label', 'description' );
+		if ( 'apply_modes' === $definition_key && Conversion_Mode::SELECTED === $definition_choice['value'] ) {
+			$choice_keys = array_merge( $choice_keys, array( 'description_items', 'description_note' ) );
+			check_same( 3, count( $definition_choice['description_items'] ), 'selected scope explains three ways to enable conversion' );
+			check_same( true, '' !== $definition_choice['description_note'], 'selected scope explains the per-post override' );
+		}
+		check_same( $choice_keys, array_keys( $definition_choice ), 'choice has no selected state' );
 		check_same( true, is_string( $definition_choice['label'] ) && '' !== $definition_choice['label'], 'choice has a label' );
 		check_same( true, is_string( $definition_choice['description'] ), 'choice has a text description' );
 	}

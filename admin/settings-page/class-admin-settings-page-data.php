@@ -31,7 +31,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * @phpstan-type Page_Data array{
  *     settings:array{apply_mode:string, enabled_rule_ids:string[], bouten_style:string, bouten_rendering_method:string},
  *     definitions:array{
- *         apply_modes:array<int, array{value:string, label:string, description:string}>,
+ *         apply_modes:array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}>,
  *         markup_rules:array<int, array{id:string, type:string, titles:string[], description:string, examples:string[]}>,
  *         bouten_styles:array<int, array{value:string, label:string, description:string}>
  *     },
