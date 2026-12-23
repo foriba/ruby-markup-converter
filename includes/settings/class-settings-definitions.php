@@ -96,8 +96,8 @@ final class Settings_Definitions {
 			Conversion_Mode::SELECTED => array(
 				'label'             => __( 'Apply Only Within Selected Areas', 'ruby-markup-converter' ), // ja-jp: '指定範囲内のみ適用'.
 				'description'       => __(
-					'Markup stays as written unless you specify where to convert it.',
-					// ja-jp: '変換する場所を何も指定しなければ、ルビ・傍点の記法はそのまま表示されます。'.
+					'Only enabled ruby and bouten markup in areas selected for conversion is converted.',
+					// ja-jp: '変換対象に指定した範囲にある有効なルビ・傍点の記法だけが変換されます。'.
 					'ruby-markup-converter'
 				),
 				'description_items' => array(
