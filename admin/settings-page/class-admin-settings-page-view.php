@@ -162,30 +162,42 @@ final class Admin_Settings_Page_View {
 						<?php $this->render_markup_rule( $rule, $settings_page_data['previews'][ $rule['id'] ], $settings ); ?>
 					<?php endforeach; ?>
 					<?php if ( 'bouten' === $rule_type ) : ?>
-						<fieldset class="rubymaco-bouten-style">
-							<legend>
-								<strong><?php echo esc_html__( 'Bouten Style', 'ruby-markup-converter' ); ?></strong>
-							</legend>
-							<p class="description">
-								<?php echo esc_html__( 'Select the mark used for bouten markup.', 'ruby-markup-converter' ); ?>
-							</p>
-							<?php foreach ( $definitions['bouten_styles'] as $style ) : ?>
-								<label class="rubymaco-choice">
-									<input
-										type="radio"
-										name="<?php echo esc_attr( Option_Keys::BOUTEN_STYLE ); ?>"
-										value="<?php echo esc_attr( $style['value'] ); ?>"
-										data-bouten-style-choice
-										<?php checked( $settings['bouten_style'], $style['value'] ); ?>
-									>
-									<span><?php echo esc_html( $style['label'] ); ?></span>
-								</label>
-							<?php endforeach; ?>
-						</fieldset>
+						<?php $this->render_bouten_style( $settings['bouten_style'], $definitions['bouten_styles'] ); ?>
 					<?php endif; ?>
 				</section>
 			<?php endforeach; ?>
 		</section>
+		<?php
+	}
+
+	/**
+	 * 傍点の種類の選択肢を描画する。
+	 *
+	 * @param string                                                            $bouten_style 現在の傍点の種類.
+	 * @param array<int, array{value:string, label:string, description:string}> $bouten_styles 傍点の種類の選択肢.
+	 */
+	private function render_bouten_style( string $bouten_style, array $bouten_styles ): void {
+		?>
+		<fieldset class="rubymaco-bouten-style">
+			<legend>
+				<strong><?php echo esc_html__( 'Bouten Style', 'ruby-markup-converter' ); ?></strong>
+			</legend>
+			<p class="description">
+				<?php echo esc_html__( 'Select the mark used for bouten markup.', 'ruby-markup-converter' ); ?>
+			</p>
+			<?php foreach ( $bouten_styles as $style ) : ?>
+				<label class="rubymaco-choice">
+					<input
+						type="radio"
+						name="<?php echo esc_attr( Option_Keys::BOUTEN_STYLE ); ?>"
+						value="<?php echo esc_attr( $style['value'] ); ?>"
+						data-bouten-style-choice
+						<?php checked( $bouten_style, $style['value'] ); ?>
+					>
+					<span><?php echo esc_html( $style['label'] ); ?></span>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
 		<?php
 	}
 
