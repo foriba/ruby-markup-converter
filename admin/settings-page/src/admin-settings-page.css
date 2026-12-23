@@ -84,9 +84,11 @@
 }
 
 #rubymaco-admin-root .rubymaco-choice .description {
-	display: block;
-	margin-top: 4px;
+	margin: 4px 0 0;
+	color: inherit;
+	font-size: inherit;
 	font-weight: normal;
+	line-height: inherit;
 }
 
 #rubymaco-admin-root [hidden] {

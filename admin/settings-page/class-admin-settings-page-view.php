@@ -113,9 +113,9 @@ final class Admin_Settings_Page_View {
 					>
 					<div>
 						<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( $choice['label'] ); ?></label>
-						<span class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
+						<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
 							<?php echo esc_html( $choice['description'] ); ?>
-						</span>
+						</p>
 					</div>
 				</div>
 			<?php endforeach; ?>
@@ -227,7 +227,7 @@ final class Admin_Settings_Page_View {
 				>
 				<div>
 					<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( implode( "\n", $rule['titles'] ) ); ?></label>
-					<span class="description" id="<?php echo esc_attr( $choice_id ); ?>-description"><?php echo esc_html( $rule['description'] ); ?></span>
+					<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description"><?php echo esc_html( $rule['description'] ); ?></p>
 				</div>
 			</div>
 			<div class="rubymaco-examples">
@@ -331,9 +331,9 @@ final class Admin_Settings_Page_View {
 				>
 				<div>
 					<label class="rubymaco-choice-title" for="rubymaco-custom-rendering"><?php echo esc_html__( 'Use custom rendering (deprecated)', 'ruby-markup-converter' ); ?></label>
-					<span class="description" id="rubymaco-custom-rendering-description">
+					<p class="description" id="rubymaco-custom-rendering-description">
 						<?php echo esc_html__( 'Render bouten using a custom method. Normally, leave this disabled. This method may be removed in a future version.', 'ruby-markup-converter' ); ?>
-					</span>
+					</p>
 				</div>
 			</div>
 		</section>
