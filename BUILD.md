@@ -292,7 +292,7 @@ ZIP内部の最上位は必ず `ruby-markup-converter/` とします。
 - `npm start`: ブロックの変更を監視。
 - `npm run start:admin`: 管理画面の変更を監視。
 
-管理画面のソースは `admin/src/admin-app.ts` と `admin/src/admin-app.scss` です。
+管理画面のソースは `admin/src/admin-app.ts` と `admin/src/admin-app.css` です。
 配布準備スクリプトも `npm run build` を使うため、両方を生成します。
 ソースは配布から除外します。設定画面は `admin/build/admin-app.js` と `admin/build/admin-app.css` を読み込みます。
 RTL の管理画面では、WordPress が `admin/build/admin-app-rtl.css` に切り替えます。

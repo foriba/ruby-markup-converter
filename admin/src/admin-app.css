@@ -1,0 +1,200 @@
+/* 部品の装飾は標準UIに任せ、ページの配置と用例だけを調整する。 */
+
+#rubymaco-admin-root {
+	max-width: 1088px;
+	min-width: 0;
+}
+
+#rubymaco-admin-root .rubymaco-page-header {
+	background: #f0f0f1;
+	border-bottom: 1px solid #dcdcde;
+	padding: 10px 20px;
+}
+
+#rubymaco-admin-root .rubymaco-settings {
+	padding: 20px;
+}
+
+#rubymaco-admin-root .rubymaco-choice {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	margin: 12px 0;
+	cursor: pointer;
+}
+
+#rubymaco-admin-root .rubymaco-choice .description {
+	display: block;
+	margin-top: 4px;
+	font-weight: normal;
+}
+
+#rubymaco-admin-root input.rubymaco-switch {
+	width: 36px;
+	height: 20px;
+	margin-top: 0;
+	border-radius: 10px;
+	background: #fff;
+	flex: 0 0 auto;
+}
+
+#rubymaco-admin-root input.rubymaco-switch::before {
+	content: "";
+	display: block;
+	width: 12px;
+	height: 12px;
+	margin: 3px;
+	border-radius: 50%;
+	background: #50575e;
+}
+
+#rubymaco-admin-root input.rubymaco-switch:checked {
+	border-color: var(--wp-admin-theme-color, #2271b1);
+	background: var(--wp-admin-theme-color, #2271b1);
+}
+
+#rubymaco-admin-root input.rubymaco-switch:checked::before {
+	content: "";
+	float: none;
+	margin: 3px;
+	margin-inline-start: 19px;
+	background: #fff;
+}
+
+#rubymaco-admin-root [hidden] {
+	display: none !important;
+}
+
+#rubymaco-admin-root .rubymaco-settings {
+	width: 100%;
+	margin: 0;
+	min-width: 0;
+	box-sizing: border-box;
+	align-self: flex-start;
+	overflow-wrap: anywhere;
+}
+
+#rubymaco-admin-root .rubymaco-guide {
+	display: flex;
+	justify-content: flex-end;
+	padding-bottom: 20px;
+}
+
+#rubymaco-admin-root .rubymaco-section {
+	padding: 28px 0;
+	border-bottom: 1px solid #dcdcde;
+}
+
+#rubymaco-admin-root h2 {
+	font-size: 18px;
+	line-height: 1.5;
+	margin: 0 0 20px;
+}
+
+#rubymaco-admin-root h3 {
+	font-size: 16px;
+	line-height: 1.5;
+	margin: 0;
+}
+
+#rubymaco-admin-root .rubymaco-section > p {
+	margin: 0 0 24px;
+}
+
+#rubymaco-admin-root .notice.inline {
+	margin: 0 0 28px;
+}
+
+#rubymaco-admin-root .rubymaco-rule-group {
+	margin-top: 28px;
+}
+
+#rubymaco-admin-root .rubymaco-rule {
+	padding: 24px 0;
+	border-bottom: 1px solid #e5e5e5;
+	min-width: 0;
+}
+
+#rubymaco-admin-root .rubymaco-rule:last-child {
+	border-bottom: 0;
+}
+
+#rubymaco-admin-root .rubymaco-rule label {
+	white-space: pre-line;
+}
+
+#rubymaco-admin-root .rubymaco-examples {
+	margin: 20px 0 0 28px;
+	background: #f6f7f7;
+	padding: 14px 18px;
+}
+
+#rubymaco-admin-root .rubymaco-example-head, #rubymaco-admin-root .rubymaco-example {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+	gap: 24px;
+}
+
+#rubymaco-admin-root .rubymaco-example-head {
+	color: #646970;
+	font-size: 12px;
+	margin-bottom: 8px;
+}
+
+#rubymaco-admin-root .rubymaco-example {
+	align-items: center;
+	line-height: 2.6;
+}
+
+#rubymaco-admin-root code {
+	background: transparent;
+	padding: 0;
+	font-size: 13px;
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+#rubymaco-admin-root .rubymaco-output {
+	font-size: 15px;
+}
+
+#rubymaco-admin-root .rubymaco-bouten-style {
+	padding: 20px 0 0;
+	margin-inline-start: 28px;
+}
+
+#rubymaco-admin-root .rubymaco-example-label {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+@media (max-width: 600px) {
+	#rubymaco-admin-root .rubymaco-examples {
+		margin-inline-start: 0;
+		padding: 12px;
+	}
+	#rubymaco-admin-root .rubymaco-bouten-style {
+		margin-inline-start: 0;
+	}
+	#rubymaco-admin-root .rubymaco-example-head {
+		display: none;
+	}
+	#rubymaco-admin-root .rubymaco-example {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
+		padding: 8px 0;
+	}
+	#rubymaco-admin-root .rubymaco-example-label {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
+		display: block;
+		color: #646970;
+		font-size: 12px;
+	}
+}
