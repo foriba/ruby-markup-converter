@@ -20,7 +20,7 @@ use Foriba\RubyMarkupConverter\Integration\Settings_Options;
 use Foriba\RubyMarkupConverter\Resolver\Conversion_Scope_Resolver;
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 use Foriba\RubyMarkupConverter\Service\Post_Markup_Stripper;
-use Foriba\RubyMarkupConverter\Admin\Admin_App;
+use Foriba\RubyMarkupConverter\Admin\Admin_Settings_Page;
 use Foriba\RubyMarkupConverter\Admin\Admin_Post_Settings;
 use Foriba\RubyMarkupConverter\Admin\Admin_Category_Controller;
 use Foriba\RubyMarkupConverter\Settings\Category_Conversion_Scope_Settings;
@@ -128,6 +128,6 @@ final class Bootstrap {
 	 */
 	private function boot_admin(): void {
 		( new Admin_Post_Settings( $this->plugin_info ) )->register_hooks();
-		( new Admin_App( $this->plugin_info ) )->register_hooks();
+		( new Admin_Settings_Page( $this->plugin_info ) )->register_hooks();
 	}
 }

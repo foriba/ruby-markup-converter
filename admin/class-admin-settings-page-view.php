@@ -20,9 +20,9 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 表示用データを受け取って、設定フォームと変換例を描画する。
  *
- * @phpstan-import-type Page_Data from Admin_Page_Data
+ * @phpstan-import-type Page_Data from Admin_Settings_Page_Data
  */
-final class Admin_Settings_View {
+final class Admin_Settings_Page_View {
 	/**
 	 * 設定画面を描画する。
 	 *

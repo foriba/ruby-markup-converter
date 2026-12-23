@@ -39,7 +39,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  *     previews:array<string, array<int, list<array{style:string, method:string, html:string}>>>
  * }
  */
-final class Admin_Page_Data {
+final class Admin_Settings_Page_Data {
 	/**
 	 * 設定の取得元。
 	 *

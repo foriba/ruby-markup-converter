@@ -29,7 +29,7 @@ PHP の警告もテスト失敗として扱います。テストは CLI 専用�
 
 ## 構成
 
-- `integration/admin-app.php`: 設定ページの権限とアセットの読み込み条件。
+- `integration/admin-settings-page.php`: 設定ページの権限とアセットの読み込み条件。
 
 - `integration/settings-page-data.php`: 設定と表示定義の組み立て、ルビ・傍点の変換例、設定変更の追従。翻訳は実際の画面で確認する。
 

@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 既存の設定ページスラッグを維持し、PHP 設定画面を提供する。
  */
-final class Admin_App {
+final class Admin_Settings_Page {
 	/**
 	 * プラグイン情報。
 	 *
@@ -74,21 +74,21 @@ final class Admin_App {
 		$asset_url = $this->plugin_info->get_directory_url() . 'admin/build/';
 		$version   = $this->plugin_info->get_version();
 
-		if ( is_file( $directory . 'admin-app.js' ) ) {
-			$modified = filemtime( $directory . 'admin-app.js' );
+		if ( is_file( $directory . 'admin-settings-page.js' ) ) {
+			$modified = filemtime( $directory . 'admin-settings-page.js' );
 			wp_enqueue_script(
 				'rubymaco-admin-app',
-				$asset_url . 'admin-app.js',
+				$asset_url . 'admin-settings-page.js',
 				array(),
 				false === $modified ? $version : (string) $modified,
 				true
 			);
 		}
-		if ( is_file( $directory . 'admin-app.css' ) ) {
-			$modified = filemtime( $directory . 'admin-app.css' );
+		if ( is_file( $directory . 'admin-settings-page.css' ) ) {
+			$modified = filemtime( $directory . 'admin-settings-page.css' );
 			wp_enqueue_style(
 				'rubymaco-admin-app',
-				$asset_url . 'admin-app.css',
+				$asset_url . 'admin-settings-page.css',
 				array(),
 				false === $modified ? $version : (string) $modified
 			);
@@ -108,7 +108,7 @@ final class Admin_App {
 		if ( ! current_user_can( Settings_Identifiers::CAPABILITY ) ) {
 			return;
 		}
-		$settings_page_data = Admin_Page_Data::create_default()->get();
-		( new Admin_Settings_View() )->render( $settings_page_data );
+		$settings_page_data = Admin_Settings_Page_Data::create_default()->get();
+		( new Admin_Settings_Page_View() )->render( $settings_page_data );
 	}
 }

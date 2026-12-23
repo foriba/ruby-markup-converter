@@ -51,36 +51,36 @@ function wp_style_add_data( $handle, $key, $value ) {
 	return true;
 }
 
-$admin_app                        = new Admin_App( new Plugin_Info( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
+$settings_page                    = new Admin_Settings_Page( new Plugin_Info( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
 $GLOBALS['test_enqueued_scripts'] = array();
 $GLOBALS['test_enqueued_styles']  = array();
-$admin_app->enqueue_assets( 'unrelated' );
+$settings_page->enqueue_assets( 'unrelated' );
 \check_same( array(), $GLOBALS['test_enqueued_scripts'], 'unregistered page does not enqueue' );
-$admin_app->register_page();
-$admin_app->enqueue_assets( 'settings_page_unrelated' );
+$settings_page->register_page();
+$settings_page->enqueue_assets( 'settings_page_unrelated' );
 \check_same( array(), $GLOBALS['test_enqueued_scripts'], 'unrelated settings page does not enqueue assets' );
 $GLOBALS['test_admin_capabilities'] = array();
-$admin_app->enqueue_assets( 'settings_page_rubymaco-settings' );
+$settings_page->enqueue_assets( 'settings_page_rubymaco-settings' );
 \check_same( array(), $GLOBALS['test_enqueued_scripts'], 'unauthorized request does not enqueue assets' );
 ob_start();
-$admin_app->render_page();
+$settings_page->render_page();
 \check_same( '', ob_get_clean(), 'unauthorized request has no root element' );
 unset( $GLOBALS['test_admin_capabilities'] );
 $admin_build_dir = dirname( __DIR__, 2 ) . '/admin/build/';
-foreach ( array( 'admin-app.js', 'admin-app.css' ) as $admin_file ) {
+foreach ( array( 'admin-settings-page.js', 'admin-settings-page.css' ) as $admin_file ) {
 	\check_same( true, is_file( $admin_build_dir . $admin_file ), 'admin build output exists' );
 }
-\check_same( false, is_file( $admin_build_dir . 'admin-app.asset.php' ), 'admin build does not require asset metadata' );
+\check_same( false, is_file( $admin_build_dir . 'admin-settings-page.asset.php' ), 'admin build does not require asset metadata' );
 
 $GLOBALS['test_admin_capabilities'] = array( 'manage_options' => true );
-$admin_app->enqueue_assets( 'settings_page_rubymaco-settings' );
+$settings_page->enqueue_assets( 'settings_page_rubymaco-settings' );
 unset( $GLOBALS['test_admin_capabilities'] );
 list( $admin_script ) = $GLOBALS['test_enqueued_scripts'];
 list( $admin_style )  = $GLOBALS['test_enqueued_styles'];
-\check_same( 'admin-app.js', basename( $admin_script[1] ), 'admin JavaScript is enqueued directly' );
+\check_same( 'admin-settings-page.js', basename( $admin_script[1] ), 'admin JavaScript is enqueued directly' );
 \check_same( array(), $admin_script[2], 'admin JavaScript has no script dependencies' );
-\check_same( (string) filemtime( $admin_build_dir . 'admin-app.js' ), $admin_script[3], 'JavaScript uses its file modification time' );
-\check_same( 'admin-app.css', basename( $admin_style[1] ), 'admin stylesheet is enqueued directly' );
-\check_same( (string) filemtime( $admin_build_dir . 'admin-app.css' ), $admin_style[3], 'stylesheet uses its file modification time' );
+\check_same( (string) filemtime( $admin_build_dir . 'admin-settings-page.js' ), $admin_script[3], 'JavaScript uses its file modification time' );
+\check_same( 'admin-settings-page.css', basename( $admin_style[1] ), 'admin stylesheet is enqueued directly' );
+\check_same( (string) filemtime( $admin_build_dir . 'admin-settings-page.css' ), $admin_style[3], 'stylesheet uses its file modification time' );
 \check_same( 'replace', $GLOBALS['test_style_data']['rubymaco-admin-app']['rtl'] ?? null, 'admin stylesheet is replaced by its RTL version' );
-\check_same( true, is_file( $admin_build_dir . 'admin-app-rtl.css' ), 'RTL stylesheet exists' );
+\check_same( true, is_file( $admin_build_dir . 'admin-settings-page-rtl.css' ), 'RTL stylesheet exists' );

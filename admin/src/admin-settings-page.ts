@@ -1,4 +1,4 @@
-import './admin-app.css';
+import './admin-settings-page.css';
 
 const root = document.getElementById( 'rubymaco-admin-root' );
 const form = root?.querySelector( 'form' );
