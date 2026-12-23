@@ -30,9 +30,14 @@ final class Admin_Settings_View {
 	 * @phpstan-param Page_Data $settings_page_data
 	 */
 	public function render( array $settings_page_data ): void {
-		$settings          = $settings_page_data['settings'];
-		$definitions       = $settings_page_data['definitions'];
-		$page_title        = __( 'Ruby Markup Converter', 'ruby-markup-converter' );
+		$settings   = $settings_page_data['settings'];
+		$page_title = __( 'Ruby Markup Converter', 'ruby-markup-converter' );
+		// translators: URL of the user guide for the current language.
+		$guide_url         = _x(
+			'https://github.com/foriba/ruby-markup-converter/blob/main/docs/en-US/user-guide.md',
+			'user guide URL',
+			'ruby-markup-converter'
+		);
 		$basic_tab         = __( 'Basic Settings', 'ruby-markup-converter' );
 		$compatibility_tab = __( 'Compatibility Settings', 'ruby-markup-converter' );
 		?>
@@ -42,30 +47,37 @@ final class Admin_Settings_View {
 			</div>
 			<div class="rubymaco-settings">
 				<div class="rubymaco-guide">
-					<?php // translators: URL of the user guide for the current language. ?>
-					<a href="<?php echo esc_url( _x( 'https://github.com/foriba/ruby-markup-converter/blob/main/docs/en-US/user-guide.md', 'user guide URL', 'ruby-markup-converter' ) ); ?>" target="_blank" rel="noopener noreferrer"><?php echo esc_html__( 'Ruby Markup Converter User Guide', 'ruby-markup-converter' ); ?><span class="screen-reader-text"> <?php echo esc_html__( '(opens in a new tab)', 'ruby-markup-converter' ); ?></span></a>
+					<a
+						href="<?php echo esc_url( $guide_url ); ?>"
+						target="_blank"
+						rel="noopener noreferrer"
+					>
+					<?php echo esc_html__( 'Ruby Markup Converter User Guide', 'ruby-markup-converter' ); ?>
+							<span class="screen-reader-text"> <?php echo esc_html__( '(opens in a new tab)', 'ruby-markup-converter' ); ?></span>
+					</a>
 				</div>
 				<nav class="nav-tab-wrapper" aria-label="<?php echo esc_attr( $page_title ); ?>">
-					<a class="nav-tab nav-tab-active" href="#rubymaco-basic"><?php echo esc_html( $basic_tab ); ?></a>
-					<a class="nav-tab" href="#rubymaco-compatibility"><?php echo esc_html( $compatibility_tab ); ?></a>
+					<a
+						class="nav-tab nav-tab-active"
+						href="#rubymaco-basic"
+					>
+						<?php echo esc_html( $basic_tab ); ?>
+					</a>
+					<a
+						class="nav-tab"
+						href="#rubymaco-compatibility"
+					>
+						<?php echo esc_html( $compatibility_tab ); ?>
+					</a>
 				</nav>
 				<form method="post" action="options.php">
 					<?php settings_fields( Settings_Identifiers::OPTION_GROUP ); ?>
-					<section id="rubymaco-basic" class="rubymaco-settings-panel" aria-label="<?php echo esc_attr( $basic_tab ); ?>">
-						<fieldset class="rubymaco-section" aria-labelledby="rubymaco-scope">
-							<h2 id="rubymaco-scope"><?php echo esc_html__( 'Conversion Scope', 'ruby-markup-converter' ); ?></h2>
-							<?php foreach ( $definitions['apply_modes'] as $choice ) : ?>
-								<label class="rubymaco-choice">
-									<input
-										type="radio"
-										name="<?php echo esc_attr( Option_Keys::CONVERSION_MODE ); ?>"
-										value="<?php echo esc_attr( $choice['value'] ); ?>"
-										<?php checked( $settings['apply_mode'], $choice['value'] ); ?>
-									>
-									<span><strong><?php echo esc_html( $choice['label'] ); ?></strong><span class="description"><?php echo esc_html( $choice['description'] ); ?></span></span>
-								</label>
-							<?php endforeach; ?>
-						</fieldset>
+					<section
+						id="rubymaco-basic"
+						class="rubymaco-settings-panel"
+						aria-label="<?php echo esc_attr( $basic_tab ); ?>"
+					>
+						<?php $this->render_conversion_scope( $settings['apply_mode'], $settings_page_data['definitions']['apply_modes'] ); ?>
 						<?php $this->render_markup_rules( $settings_page_data ); ?>
 					</section>
 					<?php $this->render_compatibility( $settings['bouten_rendering_method'] ); ?>
@@ -73,6 +85,38 @@ final class Admin_Settings_View {
 				</form>
 			</div>
 		</div>
+		<?php
+	}
+
+	/**
+	 * 適用範囲の選択肢を描画する。
+	 *
+	 * @param string                                                            $apply_mode 現在の適用範囲.
+	 * @param array<int, array{value:string, label:string, description:string}> $apply_modes 適用範囲の選択肢.
+	 */
+	private function render_conversion_scope( string $apply_mode, array $apply_modes ): void {
+		?>
+		<fieldset class="rubymaco-section" aria-labelledby="rubymaco-scope">
+			<h2 id="rubymaco-scope">
+				<?php echo esc_html__( 'Conversion Scope', 'ruby-markup-converter' ); ?>
+			</h2>
+			<?php foreach ( $apply_modes as $choice ) : ?>
+				<label class="rubymaco-choice">
+					<input
+						type="radio"
+						name="<?php echo esc_attr( Option_Keys::CONVERSION_MODE ); ?>"
+						value="<?php echo esc_attr( $choice['value'] ); ?>"
+						<?php checked( $apply_mode, $choice['value'] ); ?>
+					>
+					<span>
+						<strong><?php echo esc_html( $choice['label'] ); ?></strong>
+						<span class="description">
+							<?php echo esc_html( $choice['description'] ); ?>
+						</span>
+					</span>
+				</label>
+			<?php endforeach; ?>
+		</fieldset>
 		<?php
 	}
 
@@ -99,8 +143,13 @@ final class Admin_Settings_View {
 				value=""
 			>
 			<?php foreach ( array( 'ruby', 'bouten' ) as $rule_type ) : ?>
-				<section class="rubymaco-rule-group" aria-labelledby="rubymaco-<?php echo esc_attr( $rule_type ); ?>">
-					<h3 id="rubymaco-<?php echo esc_attr( $rule_type ); ?>"><?php echo esc_html( 'ruby' === $rule_type ? __( 'Ruby', 'ruby-markup-converter' ) : __( 'Bouten', 'ruby-markup-converter' ) ); ?></h3>
+				<section
+					class="rubymaco-rule-group"
+					aria-labelledby="rubymaco-<?php echo esc_attr( $rule_type ); ?>"
+				>
+					<h3 id="rubymaco-<?php echo esc_attr( $rule_type ); ?>">
+						<?php echo esc_html( 'ruby' === $rule_type ? __( 'Ruby', 'ruby-markup-converter' ) : __( 'Bouten', 'ruby-markup-converter' ) ); ?>
+					</h3>
 					<?php foreach ( $definitions['markup_rules'] as $rule ) : ?>
 						<?php
 						if ( $rule_type !== $rule['type'] ) {
@@ -111,8 +160,12 @@ final class Admin_Settings_View {
 					<?php endforeach; ?>
 					<?php if ( 'bouten' === $rule_type ) : ?>
 						<fieldset class="rubymaco-bouten-style">
-							<legend><strong><?php echo esc_html__( 'Bouten Style', 'ruby-markup-converter' ); ?></strong></legend>
-							<p class="description"><?php echo esc_html__( 'Select the mark used for bouten markup.', 'ruby-markup-converter' ); ?></p>
+							<legend>
+								<strong><?php echo esc_html__( 'Bouten Style', 'ruby-markup-converter' ); ?></strong>
+							</legend>
+							<p class="description">
+								<?php echo esc_html__( 'Select the mark used for bouten markup.', 'ruby-markup-converter' ); ?>
+							</p>
 							<?php foreach ( $definitions['bouten_styles'] as $style ) : ?>
 								<label class="rubymaco-choice">
 									<input
@@ -191,9 +244,16 @@ final class Admin_Settings_View {
 		);
 		?>
 		<div class="rubymaco-example">
-			<div><span class="rubymaco-example-label"><?php echo esc_html__( 'Markup Example', 'ruby-markup-converter' ); ?></span><code><?php echo esc_html( $example ); ?></code></div>
+			<div>
+				<span class="rubymaco-example-label">
+					<?php echo esc_html__( 'Markup Example', 'ruby-markup-converter' ); ?>
+				</span>
+				<code><?php echo esc_html( $example ); ?></code>
+			</div>
 			<div class="rubymaco-output">
-				<span class="rubymaco-example-label"><?php echo esc_html__( 'Output Result', 'ruby-markup-converter' ); ?></span>
+				<span class="rubymaco-example-label">
+					<?php echo esc_html__( 'Output Result', 'ruby-markup-converter' ); ?>
+				</span>
 				<?php if ( $is_bouten ) : ?>
 					<?php foreach ( $variants as $variant ) : ?>
 						<?php
@@ -223,8 +283,14 @@ final class Admin_Settings_View {
 	 */
 	private function render_compatibility( string $rendering_method ): void {
 		?>
-		<section id="rubymaco-compatibility" class="rubymaco-section rubymaco-settings-panel" aria-labelledby="rubymaco-rendering">
-			<h2 id="rubymaco-rendering"><?php echo esc_html__( 'Bouten Rendering Method', 'ruby-markup-converter' ); ?></h2>
+		<section
+			id="rubymaco-compatibility"
+			class="rubymaco-section rubymaco-settings-panel"
+			aria-labelledby="rubymaco-rendering"
+		>
+			<h2 id="rubymaco-rendering">
+				<?php echo esc_html__( 'Bouten Rendering Method', 'ruby-markup-converter' ); ?>
+			</h2>
 			<?php // チェックを外した場合も標準の描画方式を送信する. ?>
 			<input
 				type="hidden"
@@ -242,7 +308,12 @@ final class Admin_Settings_View {
 					data-default-method="<?php echo esc_attr( Bouten_Rendering_Method::TEXT_EMPHASIS ); ?>"
 					<?php checked( $rendering_method, Bouten_Rendering_Method::CUSTOM ); ?>
 				>
-				<span><strong><?php echo esc_html__( 'Use custom rendering (deprecated)', 'ruby-markup-converter' ); ?></strong><span class="description"><?php echo esc_html__( 'Render bouten using a custom method. Normally, leave this disabled. This method may be removed in a future version.', 'ruby-markup-converter' ); ?></span></span>
+				<span>
+					<strong><?php echo esc_html__( 'Use custom rendering (deprecated)', 'ruby-markup-converter' ); ?></strong>
+					<span class="description">
+						<?php echo esc_html__( 'Render bouten using a custom method. Normally, leave this disabled. This method may be removed in a future version.', 'ruby-markup-converter' ); ?>
+					</span>
+				</span>
 			</label>
 		</section>
 		<?php
