@@ -49,9 +49,12 @@ final class Admin_Category_Controller {
 		if ( ! current_user_can( Settings_Identifiers::CATEGORY_CAPABILITY ) ) {
 			return;
 		}
-		echo '<div class="form-field"><label for="rubymaco-category-enabled">Ruby Markup Converter</label>';
-		$this->render_field( 0 );
-		echo '</div>';
+		?>
+		<div class="form-field">
+			<label for="rubymaco-category-enabled">Ruby Markup Converter</label>
+			<?php $this->render_field( 0 ); ?>
+		</div>
+		<?php
 	}
 
 	/**
@@ -63,9 +66,12 @@ final class Admin_Category_Controller {
 		if ( ! current_user_can( Settings_Identifiers::CATEGORY_CAPABILITY ) ) {
 			return;
 		}
-		echo '<tr class="form-field"><th scope="row">Ruby Markup Converter</th><td>';
-		$this->render_field( $term->term_id );
-		echo '</td></tr>';
+		?>
+		<tr class="form-field">
+			<th scope="row">Ruby Markup Converter</th>
+			<td><?php $this->render_field( $term->term_id ); ?></td>
+		</tr>
+		<?php
 	}
 
 	/**
@@ -74,20 +80,35 @@ final class Admin_Category_Controller {
 	 * @param int $term_id 既存カテゴリー ID。新規追加は 0.
 	 */
 	private function render_field( int $term_id ): void {
-		wp_nonce_field( 'rubymaco_category_' . $term_id, 'rubymaco_category_nonce', false );
-		echo '<input type="hidden" name="rubymaco_category_enabled" value="0">';
-		echo '<label for="rubymaco-category-enabled"><input type="checkbox" id="rubymaco-category-enabled" name="rubymaco_category_enabled" value="1" aria-describedby="rubymaco-category-description" ';
-		checked( $this->category_conversion_scope_settings->is_enabled( $term_id ) );
-		echo '> ';
-		echo esc_html__( 'Convert the full text of posts in this category and its descendants.', 'ruby-markup-converter' );
-		echo '</label><p class="description" id="rubymaco-category-description">';
-		echo esc_html__( 'Leaving this unchecked does not disable conversion inherited from a parent category or full-content mode. A post-specific override takes precedence.', 'ruby-markup-converter' );
+		$is_enabled             = $this->category_conversion_scope_settings->is_enabled( $term_id );
+		$additional_description = '';
 		if ( ( new Conversion_Mode_Resolver() )->get()->equals( Conversion_Mode::all() ) ) {
-			echo ' ' . esc_html__( 'Full-content mode already includes all categories. This selection is retained for other modes.', 'ruby-markup-converter' );
+			$additional_description = __( 'Full-content mode already includes all categories. This selection is retained for other modes.', 'ruby-markup-converter' );
 		} elseif ( $this->has_enabled_ancestor( $term_id ) ) {
-			echo ' ' . esc_html__( 'This category is already included by a selected parent category.', 'ruby-markup-converter' );
+			$additional_description = __( 'This category is already included by a selected parent category.', 'ruby-markup-converter' );
 		}
-		echo '</p>';
+
+		wp_nonce_field( 'rubymaco_category_' . $term_id, 'rubymaco_category_nonce', false );
+		?>
+		<input type="hidden" name="rubymaco_category_enabled" value="0">
+		<label for="rubymaco-category-enabled">
+			<input
+				type="checkbox"
+				id="rubymaco-category-enabled"
+				name="rubymaco_category_enabled"
+				value="1"
+				aria-describedby="rubymaco-category-description"
+				<?php checked( $is_enabled ); ?>
+			>
+			<?php echo esc_html__( 'Convert the full text of posts in this category and its descendants.', 'ruby-markup-converter' ); ?>
+		</label>
+		<p class="description" id="rubymaco-category-description">
+			<?php echo esc_html__( 'Leaving this unchecked does not disable conversion inherited from a parent category or full-content mode. A post-specific override takes precedence.', 'ruby-markup-converter' ); ?>
+			<?php if ( '' !== $additional_description ) : ?>
+				<?php echo esc_html( $additional_description ); ?>
+			<?php endif; ?>
+		</p>
+		<?php
 	}
 
 	/**
