@@ -45,11 +45,13 @@ final class Markup_Renderer {
 	 * @return string ルビ HTML。
 	 */
 	public function render_ruby( string $base_text, string $ruby_text ): string {
-		return '<ruby class="rubymaco-ruby" data-rt="' .
-			esc_attr( $this->preserve_references( $ruby_text ) ) .
-			'">' . $this->escape_text( $base_text ) .
-			'<rp>（</rp><rt>' . $this->escape_text( $ruby_text ) .
-			'</rt><rp>）</rp></ruby>';
+		return // ルビ HTML.
+			'<ruby class="rubymaco-ruby" data-rt="' . esc_attr( $this->preserve_references( $ruby_text ) ) . '">' .
+				$this->escape_text( $base_text ) .
+				'<rp>（</rp>' .
+				'<rt>' . $this->escape_text( $ruby_text ) . '</rt>' .
+				'<rp>）</rp>' .
+			'</ruby>';
 	}
 
 	/**
@@ -81,8 +83,11 @@ final class Markup_Renderer {
 
 		$method = $is_custom ? 'custom' : 'text-emphasis';
 
-		return '<span class="rubymaco-bouten rubymaco-bouten--' . $method .
-			' rubymaco-bouten--' . esc_attr( $bouten_style->get_value() ) . '">' . $body . '</span>';
+		return // 傍点 HTML.
+			'<span class="rubymaco-bouten rubymaco-bouten--' . $method .
+			' rubymaco-bouten--' . esc_attr( $bouten_style->get_value() ) . '">' .
+				$body .
+			'</span>';
 	}
 
 	/**
