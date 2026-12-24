@@ -91,6 +91,21 @@
 	line-height: inherit;
 }
 
+#rubymaco-admin-root .rubymaco-scope-choices {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-inline-size: 0;
+}
+
+#rubymaco-admin-root .rubymaco-scope-choices > .rubymaco-choice:first-child {
+	margin-block-start: 0;
+}
+
+#rubymaco-admin-root .rubymaco-scope-choices > .rubymaco-choice:last-child {
+	margin-block-end: 0;
+}
+
 #rubymaco-admin-root .notice.inline.rubymaco-scope-exclusions {
 	margin: 12px 0 0;
 	background-color: #f0f0f1;

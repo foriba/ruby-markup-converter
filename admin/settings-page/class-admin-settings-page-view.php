@@ -97,48 +97,50 @@ final class Admin_Settings_Page_View {
 	 */
 	private function render_conversion_scope( string $apply_mode, array $apply_modes ): void {
 		?>
-		<fieldset class="rubymaco-section" aria-labelledby="rubymaco-scope">
+		<section class="rubymaco-section" aria-labelledby="rubymaco-scope">
 			<h2 id="rubymaco-scope">
 				<?php echo esc_html__( 'Conversion Scope', 'ruby-markup-converter' ); ?>
 			</h2>
-			<?php foreach ( $apply_modes as $choice ) : ?>
-				<?php $choice_id = 'rubymaco-scope-' . $choice['value']; ?>
-				<div class="rubymaco-choice">
-					<input
-						id="<?php echo esc_attr( $choice_id ); ?>"
-						aria-describedby="<?php echo esc_attr( $choice_id ); ?>-description"
-						type="radio"
-						name="<?php echo esc_attr( Option_Keys::CONVERSION_MODE ); ?>"
-						value="<?php echo esc_attr( $choice['value'] ); ?>"
-						<?php checked( $apply_mode, $choice['value'] ); ?>
-					>
-					<div>
-						<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( $choice['label'] ); ?></label>
-						<?php if ( isset( $choice['description_items'] ) || isset( $choice['description_note'] ) ) : ?>
-							<div class="description rubymaco-scope-details" id="<?php echo esc_attr( $choice_id ); ?>-description">
-								<p><?php echo esc_html( $choice['description'] ); ?></p>
-								<?php if ( ! empty( $choice['description_items'] ) ) : ?>
-									<ul>
-										<?php foreach ( $choice['description_items'] as $item ) : ?>
-											<li><?php echo esc_html( $item ); ?></li>
-										<?php endforeach; ?>
-									</ul>
-								<?php endif; ?>
-								<?php if ( isset( $choice['description_note'] ) ) : ?>
-									<p><?php echo esc_html( $choice['description_note'] ); ?></p>
-								<?php endif; ?>
-							</div>
-						<?php else : ?>
-							<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
-								<?php echo esc_html( $choice['description'] ); ?>
-							</p>
-						<?php endif; ?>
+			<fieldset class="rubymaco-scope-choices" aria-labelledby="rubymaco-scope">
+				<?php foreach ( $apply_modes as $choice ) : ?>
+					<?php $choice_id = 'rubymaco-scope-' . $choice['value']; ?>
+					<div class="rubymaco-choice">
+						<input
+							id="<?php echo esc_attr( $choice_id ); ?>"
+							aria-describedby="<?php echo esc_attr( $choice_id ); ?>-description"
+							type="radio"
+							name="<?php echo esc_attr( Option_Keys::CONVERSION_MODE ); ?>"
+							value="<?php echo esc_attr( $choice['value'] ); ?>"
+							<?php checked( $apply_mode, $choice['value'] ); ?>
+						>
+						<div>
+							<label class="rubymaco-choice-title" for="<?php echo esc_attr( $choice_id ); ?>"><?php echo esc_html( $choice['label'] ); ?></label>
+							<?php if ( isset( $choice['description_items'] ) || isset( $choice['description_note'] ) ) : ?>
+								<div class="description rubymaco-scope-details" id="<?php echo esc_attr( $choice_id ); ?>-description">
+									<p><?php echo esc_html( $choice['description'] ); ?></p>
+									<?php if ( ! empty( $choice['description_items'] ) ) : ?>
+										<ul>
+											<?php foreach ( $choice['description_items'] as $item ) : ?>
+												<li><?php echo esc_html( $item ); ?></li>
+											<?php endforeach; ?>
+										</ul>
+									<?php endif; ?>
+									<?php if ( isset( $choice['description_note'] ) ) : ?>
+										<p><?php echo esc_html( $choice['description_note'] ); ?></p>
+									<?php endif; ?>
+								</div>
+							<?php else : ?>
+								<p class="description" id="<?php echo esc_attr( $choice_id ); ?>-description">
+									<?php echo esc_html( $choice['description'] ); ?>
+								</p>
+							<?php endif; ?>
+						</div>
 					</div>
-				</div>
-			<?php endforeach; ?>
+				<?php endforeach; ?>
+			</fieldset>
 			<?php $this->render_conversion_scope_tip(); ?>
 			<?php $this->render_conversion_scope_exclusions(); ?>
-		</fieldset>
+		</section>
 		<?php
 	}
 
