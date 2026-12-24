@@ -86,3 +86,9 @@ list( $admin_style )  = $GLOBALS['test_enqueued_styles'];
 \check_same( (string) filemtime( $admin_build_dir . 'admin-settings-page.css' ), $admin_style[3], 'stylesheet uses its file modification time' );
 \check_same( 'replace', $GLOBALS['test_style_data']['rubymaco-admin-settings-page']['rtl'] ?? null, 'admin stylesheet is replaced by its RTL version' );
 \check_same( true, is_file( $admin_build_dir . 'admin-settings-page-rtl.css' ), 'RTL stylesheet exists' );
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read local build output in the CLI test suite.
+foreach ( array( 'admin-settings-page.css', 'admin-settings-page-rtl.css', 'admin-settings-page.js' ) as $admin_file ) {
+	$admin_asset = file_get_contents( $admin_build_dir . $admin_file );
+	\check_same( true, is_string( $admin_asset ) && str_contains( $admin_asset, 'rubymaco-admin-settings-page' ), $admin_file . ' targets the settings page root' );
+}
+// phpcs:enable WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents

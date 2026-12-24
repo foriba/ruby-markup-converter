@@ -41,7 +41,7 @@ final class Admin_Settings_Page_View {
 		$basic_tab         = __( 'Basic Settings', 'ruby-markup-converter' );
 		$compatibility_tab = __( 'Compatibility Settings', 'ruby-markup-converter' );
 		?>
-		<div class="wrap" id="rubymaco-admin-root">
+		<div class="wrap" id="rubymaco-admin-settings-page">
 			<div class="rubymaco-page-header">
 				<h1><?php echo esc_html( $page_title ); ?></h1>
 			</div>
