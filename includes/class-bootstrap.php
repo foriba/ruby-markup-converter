@@ -69,27 +69,30 @@ final class Bootstrap {
 			return;
 		}
 
+		$markup_conversion_service = Markup_Conversion_Service::create_default();
+		$conversion_scope_resolver = Conversion_Scope_Resolver::create_default();
+
 		// 本文・ブロック・ショートコードの変換と、抜粋からの記法除去.
 		( new Post_Content_Filter(
-			Markup_Conversion_Service::create_default(),
-			Conversion_Scope_Resolver::create_default()
+			$markup_conversion_service,
+			$conversion_scope_resolver
 		) )->register_hooks();
 
 		( new Blocks(
-			Markup_Conversion_Service::create_default(),
-			Conversion_Scope_Resolver::create_default(),
+			$markup_conversion_service,
+			$conversion_scope_resolver,
 			$this->plugin_info->get_directory_path()
 		) )->register_hooks();
 
 		( new Shortcode(
-			Markup_Conversion_Service::create_default(),
-			Conversion_Scope_Resolver::create_default()
+			$markup_conversion_service,
+			$conversion_scope_resolver
 		) )->register_hooks();
 
 		( new Excerpt_Filter(
 			new Post_Markup_Stripper(
-				Markup_Conversion_Service::create_default(),
-				Conversion_Scope_Resolver::create_default()
+				$markup_conversion_service,
+				$conversion_scope_resolver
 			)
 		) )->register_hooks();
 
