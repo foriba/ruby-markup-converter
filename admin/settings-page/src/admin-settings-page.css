@@ -147,6 +147,12 @@
 	overflow-wrap: anywhere;
 }
 
+#rubymaco-admin-root .rubymaco-page-description {
+	/* Match the notice text inset, including the notice's 4px start border. */
+	padding-block: 8px;
+	padding-inline: 16px 12px;
+}
+
 #rubymaco-admin-root .rubymaco-guide {
 	display: flex;
 	justify-content: flex-end;
@@ -264,6 +270,13 @@
 	margin-inline-start: 0.2em;
 	vertical-align: -0.15em;
 	text-decoration: none;
+}
+
+@media (max-width: 782px) {
+	#rubymaco-admin-root .rubymaco-page-description {
+		padding-block: 5px;
+		padding-inline: 14px 10px;
+	}
 }
 
 @media (max-width: 600px) {
