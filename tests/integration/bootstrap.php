@@ -11,7 +11,7 @@ use Foriba\RubyMarkupConverter\Integration\Post_Content_Filter;
 use Foriba\RubyMarkupConverter\Integration\Shortcode;
 
 use Foriba\RubyMarkupConverter\Bootstrap;
-use Foriba\RubyMarkupConverter\Admin\Admin_App;
+use Foriba\RubyMarkupConverter\Admin\Admin_Settings_Page;
 use Foriba\RubyMarkupConverter\Plugin_Info;
 
 $registered_content_filters = array_values(
@@ -46,7 +46,7 @@ $registered_assets_callback = $registered_assets[0]['function'];
 $registered_admin_assets = array_values(
 	array_filter(
 		$GLOBALS['wp_filter']['admin_enqueue_scripts']->callbacks[10],
-		static fn( array $entry ): bool => is_array( $entry['function'] ) && $entry['function'][0] instanceof Admin_App
+		static fn( array $entry ): bool => is_array( $entry['function'] ) && $entry['function'][0] instanceof Admin_Settings_Page
 	)
 );
 check_same( 1, count( $registered_admin_assets ), 'Bootstrap registers one admin assets callback' );
@@ -93,7 +93,7 @@ check_same( $before_shortcodes, $GLOBALS['shortcode_tags'], 'repeated boot leave
 add_shortcode( 'rubymaco', $registered_shortcode_callback );
 foreach ( $GLOBALS['wp_filter']['admin_enqueue_scripts']->callbacks[10] as $entry ) {
 	$callback = $entry['function'];
-	if ( is_array( $callback ) && $callback[0] instanceof Admin_App && $callback !== $registered_admin_assets_callback ) {
+	if ( is_array( $callback ) && $callback[0] instanceof Admin_Settings_Page && $callback !== $registered_admin_assets_callback ) {
 		remove_action( 'admin_enqueue_scripts', $callback );
 		remove_action( 'admin_menu', array( $callback[0], 'register_page' ) );
 	}

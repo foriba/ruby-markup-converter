@@ -15,4 +15,4 @@ parameters:
 		- vendor/*
 		- node_modules/*
 		- editor/build/*
-		- admin/build/*
+		- admin/settings-page/build/*

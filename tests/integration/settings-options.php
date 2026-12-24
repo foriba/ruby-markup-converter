@@ -73,6 +73,8 @@ try {
 	\check_same( false, $args['show_in_rest'], 'Enabled rules are not exposed in REST' );
 	foreach ( array(
 		array( array(), array() ),
+		array( array( '' ), array() ), // フォームで記法をすべて解除した場合.
+		array( array( '', 'ruby_rb' ), array( 'ruby_rb' ) ),
 		array( array( 'ruby_rb' ), array( 'ruby_rb' ) ),
 		array( array( 'bouten_double_bracket', 'ruby_rb', 'ruby_rb', 'unknown', null, 1, array() ), array( 'ruby_rb', 'bouten_double_bracket' ) ),
 		array(

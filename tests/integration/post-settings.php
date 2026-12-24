@@ -85,7 +85,7 @@ function wp_add_inline_script( $handle, $script, $position ) {
 	$GLOBALS['test_post_config'] = $script;
 }
 
-$post_settings                       = new Admin_Post_Settings( new Plugin_Info( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
+$post_settings                       = new Post_Conversion_Settings( new Plugin_Info( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
 $GLOBALS['test_post_screen']         = (object) array( 'base' => 'post' );
 $GLOBALS['test_editor_meta_support'] = true;
 $GLOBALS['test_admin_capabilities']  = array( 'edit_post' => true );

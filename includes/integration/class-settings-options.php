@@ -28,7 +28,7 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 各 option の型・初期値・保存値の補正を宣言する。
  *
  * 初期値は各リゾルバーの定義を使う。補正は管理画面以外の update_option() にも効く。
- * 不正な保存要求の拒否は Settings_Service が行う。REST API には公開しない。
+ * 設定値は REST API には公開しない。
  */
 final class Settings_Options {
 	/**

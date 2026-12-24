@@ -1,25 +1,11 @@
 # 回帰テスト
 
-## React のローカル編集確認
+## 設定画面の確認
 
-`node tests/admin-save-feedback.cjs` は通常・未保存・保存中・成功・失敗時のメッセージ、ボタン、Noticeを検証します。成功表示の5秒後の解除と再編集時のタイマー解除は実画面でも確認してください。
-
-`node tests/admin-save.cjs` は保存通信の単体テストです。apiFetchへの要求（パス・POST本文）・全解除と、
-HTTPエラー・通信失敗・不正な成功応答を検証します。URL・nonce・ユーザー言語はapiFetchに任せるため、要求に含めないことも確認します。実HTTPやデータベースへの書き込みは行いません。
-保存中の入力ロック、二重送信防止、成功後の未保存表示解除、失敗時の入力保持は実画面でも確認してください。
-
-`WP_ROOT=/path/to/wordpress node tests/admin-local-edit.cjs` でブラウザのスモークテストを実行できます。
-事前に `npm run build:admin` を実行してください。Playwrightのブラウザが必要です。
-インストール済みChromeを使う場合は `PLAYWRIGHT_CHANNEL=chrome` を指定します。
-PHPの実データ定義を使い、HTTP取得はモックします。実サイトへの保存・通信は行いません。
-WordPress本体の `wp-api-fetch` を本体と同じ設定で読み込みます。
-デスクトップ／モバイル幅で全解除、タブ間の編集保持、モックAPIへの保存、nonce期限切れ時の再取得と再送信、再読み込み時の復元を確認します。実DBへの書き込みは行いません。
-タブは手動アクティベーション（矢印キーでフォーカス移動、Enterで選択）を前提に、キーボードでの切り替えも確認します。
-プレビュー通信は未変換の例文を返すモックであり、変換内容はPHPの回帰テストで検証します。
-`node tests/admin-preview.cjs` はプレビュー通信の本文、応答形式、不正応答、通信失敗、中止を検証します。
-`node tests/admin-preview-state.cjs` は初回の全描画パターン取得、通信なしの切り替え、ルビの参照維持、部分失敗・再試行・古い応答の無視を検証します。キャッシュは画面内だけで保持し、再読み込み時に再取得します。
-実画面では連続変更時の最新結果、読み込み・失敗表示、再試行も確認してください。
-このテストはWordPress全体の管理画面・認証の検証ではありません。
+`npm run build:admin` の後、設定画面で基本設定と互換性設定を切り替え、
+傍点の種類と描画方式を変更すると変換例に即座に反映されることを確認します。
+すべての記法をオフにして保存し、設定画面に戻った後もオフのままであること、
+互換描画のチェックを外して標準描画に戻せることを確認します。
 
 プラグイン直下で実行します。追加のテストライブラリは不要です。
 初回およびクラスの追加・移動後は `composer autoload:runtime` を実行してください。
@@ -43,22 +29,9 @@ PHP の警告もテスト失敗として扱います。テストは CLI 専用�
 
 ## 構成
 
-- `integration/settings-rest.php`: GET/POST 登録、権限コールバック、JSON 本文の検証、保存とエラー応答。
+- `integration/admin-settings-page.php`: 設定ページの権限とアセットの読み込み条件。
 
-## 設定 REST API
-
-- GET `/wp-json/rubymaco/v1/settings` は初期データを返す。
-- POST は Content-Type: application/json で4項目を直接送信する（settings で包まない）。
-- 成功時は `{"settings": {...}}` を返す。検証失敗は400、非JSONは415、保存失敗は500。
-- 500の保存失敗では一部が保存済みの場合がある。
-- POST `/wp-json/rubymaco/v1/settings/preview` は同じ4項目を受け取り、保存せずに例文を変換する。任意の本文や追加項目は受け付けない。
-- プレビュー応答は `{"previews":[{"id":"記法ID","examples":[{"text":"例文","html":"変換結果"}]}]}`。全記法を定義順で返し、各記法自身のルールで例文を変換する。全解除でも変換例を表示する。実際の投稿に適用するルールは保存された選択状態に従う。
-- 適用範囲は検証するがプレビュー結果には影響しない。傍点スタイル・描画方式は送信された値を使う。表示時にはプラグインの描画用CSSも必要。
-- 全操作に manage_options が必要。管理画面は `wp-api-fetch` を使い、URL、wp_rest nonce の送信と期限切れ時の再取得、ユーザー言語の `?_locale=user` を WordPress に任せる。
-- Cookie/nonce 認証は WordPress 標準処理に委譲する。テストのルート登録・権限判定は代替処理で、実HTTP・Cookie・nonceの検証ではない。
-- 実環境では未ログイン、権限のないユーザー、管理者の正常nonce・欠落nonce・不正nonce、言語切り替えを確認すること。
-
-- `integration/settings-page-data.php`: 初期データの組み立て、リンク・画面文言、JSON 形式、設定変更の追従。翻訳は代替実装であり、実際の言語切り替えは画面で確認する。
+- `integration/settings-page-data.php`: 設定と表示定義の組み立て、ルビ・傍点の変換例、設定変更の追従。翻訳は実際の画面で確認する。
 
 - `integration/settings-definitions.php`: 表示定義の形式、値クラスとの対応、内部データの除外、互換設定の注意文。
 
@@ -98,7 +71,6 @@ PHP の警告もテスト失敗として扱います。テストは CLI 専用�
 
 `rubymaco_apply_mode` と `rubymaco_bouten_renderer` は旧称の option 名のまま使い、
 定数名（`Option_Keys::CONVERSION_MODE`・`Option_Keys::BOUTEN_RENDERING_METHOD`）だけを現在の名前にしています。
-設定 REST API の項目名（`apply_mode` など）も option 名に合わせています。
 
 ## 安全性と対象範囲
 
@@ -184,8 +156,7 @@ DB や投稿 ID を参照しない純粋な判定です。それ以外の値（�
   HTTP から呼び出す際の nonce 確認は通信層の責務です。
 - `Category_Conversion_Meta` は `init` で category のタームメタを登録します。
   型・初期値・保存値の補正・`manage_categories` による変更権限を宣言し、REST API には公開しません。
-- 既存の設定用 REST API は4項目の契約を維持しています。
-  カテゴリ選択は標準のカテゴリー追加・更新時に保存します。専用 REST API は設けません。
+- カテゴリ選択は標準のカテゴリー追加・更新時に保存します。
   選択解除はそのカテゴリーの明示指定だけを外し、他のカテゴリーの選択は維持します。
   親カテゴリーからの継承と全文変換モードの対象であることは説明文で示します。
   専用 nonce と選択値のないクイック編集・REST・インポートでは変更しません。

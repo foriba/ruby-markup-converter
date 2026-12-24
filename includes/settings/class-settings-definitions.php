@@ -12,7 +12,6 @@ namespace Foriba\RubyMarkupConverter\Settings;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Value\Conversion_Mode;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,13 +54,10 @@ final class Settings_Definitions {
 	/**
 	 * 選択肢と記法を定義順の一覧で返す。
 	 *
-	 * 管理画面の起動処理に依存せず、REST リクエストでも呼び出せる。
-	 *
 	 * @return array{
-	 *     apply_modes:array<int, array{value:string, label:string, description:string}>,
+	 *     apply_modes:array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}>,
 	 *     markup_rules:array<int, array{id:string, type:string, titles:string[], description:string, examples:string[]}>,
-	 *     bouten_styles:array<int, array{value:string, label:string, description:string}>,
-	 *     bouten_rendering_methods:array<int, array{value:string, label:string, description:string}>
+	 *     bouten_styles:array<int, array{value:string, label:string, description:string}>
 	 * } definitions の中身。文言は取得時の言語に従う.
 	 */
 	public function get(): array {
@@ -76,21 +72,10 @@ final class Settings_Definitions {
 			);
 		}
 
-		$rendering_methods = $this->prepare_choices( $this->get_bouten_rendering_methods() );
-		foreach ( $rendering_methods as $index => $method ) {
-			if ( Bouten_Rendering_Method::CUSTOM === $method['value'] ) {
-				$rendering_methods[ $index ]['description'] .= ' ' . __(
-					'This compatibility option may be removed in a future version.',
-					'ruby-markup-converter'
-				);
-			}
-		}
-
 		return array(
-			'apply_modes'              => $this->prepare_choices( $this->get_apply_modes() ),
-			'markup_rules'             => $markup_rules,
-			'bouten_styles'            => $this->prepare_choices( $this->get_bouten_styles() ),
-			'bouten_rendering_methods' => $rendering_methods,
+			'apply_modes'   => $this->prepare_choices( $this->get_apply_modes() ),
+			'markup_rules'  => $markup_rules,
+			'bouten_styles' => $this->prepare_choices( $this->get_bouten_styles() ),
 		);
 	}
 
@@ -101,26 +86,31 @@ final class Settings_Definitions {
 	 *
 	 * @return array<string, array{
 	 *     label:string,
-	 *     description:string
+	 *     description:string,
+	 *     description_items?:string[],
+	 *     description_note?:string
 	 * }>
 	 */
 	public function get_apply_modes(): array {
 		return array(
 			Conversion_Mode::SELECTED => array(
-				'label'       => __( 'Apply Only Within Selected Areas', 'ruby-markup-converter' ), // ja-jp: '指定範囲内のみ適用'.
-				'description' => __(
-					'Converts the full text of posts in categories selected on the category screen, and of posts and pages set to convert their full text in the editor. Markup in Ruby Markup Converter blocks and [rubymaco] shortcodes is also converted. See the user guide for details.',
-					// ja-jp: 'カテゴリー画面で選択したカテゴリーの投稿と、編集画面で本文全体の変換を選んだ投稿・固定ページは、本文全体を変換します。Ruby Markup Converter ブロックと [rubymaco] ショートコード内の記法も変換されます。詳しくはユーザーガイドをご覧ください。'.
+				'label'             => __( 'Apply Only Within Selected Areas', 'ruby-markup-converter' ), // ja-jp: '指定範囲内のみ適用'.
+				'description'       => __(
+					'Only enabled ruby and bouten markup in areas selected for conversion is converted.',
+					// ja-jp: '変換対象に指定した範囲にある有効なルビ・傍点の記法だけが変換されます。'.
 					'ruby-markup-converter'
 				),
+				'description_items' => array(
+					__( 'If you select “Convert the full text of this post” or “Convert the full text of this page” in the Ruby Markup Converter panel in the editor, markup throughout that post or page is converted.', 'ruby-markup-converter' ),
+					__( 'If you edit a category under Posts > Categories and check “Convert the full text of posts in this category and its descendants.” in the Ruby Markup Converter section, markup throughout posts in that category and its child categories is converted.', 'ruby-markup-converter' ),
+					__( 'If you put text in a Ruby Markup Converter block or wrap it in [rubymaco]...[/rubymaco] shortcode tags, that text is converted.', 'ruby-markup-converter' ),
+				),
+				'description_note'  => __( 'However, if you select “Do not convert this post” or “Do not convert this page” in the Ruby Markup Converter panel in the editor, that choice takes precedence. Even if the post belongs to a category selected for conversion, its markup is displayed as written without conversion. The same applies to markup inside a Ruby Markup Converter block or wrapped in [rubymaco]...[/rubymaco].', 'ruby-markup-converter' ),
 			),
 			Conversion_Mode::ALL      => array(
-				'label'       => __( 'Apply to Entire Post Content', 'ruby-markup-converter' ), // ja-jp: '投稿本文全体に適用'.
-				'description' => __(
-					'Converts markup throughout all posts and pages, except those set not to be converted. This is convenient, but unintended text may also be converted and long posts may take more processing.',
-					// ja-jp: '変換しないを選んだものを除き、すべての投稿・固定ページで本文全体の記法を変換します。手軽ですが、意図しない箇所まで変換されたり、長い投稿では処理が増えたりする場合があります。'.
-					'ruby-markup-converter'
-				),
+				'label'            => __( 'Apply to Entire Post Content', 'ruby-markup-converter' ), // ja-jp: '投稿本文全体に適用'.
+				'description'      => __( 'Enabled ruby and bouten markup is converted throughout the content of all posts and pages.', 'ruby-markup-converter' ),
+				'description_note' => __( 'However, if you select “Do not convert this post” or “Do not convert this page” in the Ruby Markup Converter panel in the editor, the markup in that post or page is displayed as written without conversion. The same applies to markup inside a Ruby Markup Converter block or wrapped in [rubymaco]...[/rubymaco].', 'ruby-markup-converter' ),
 			),
 		);
 	}
@@ -146,47 +136,21 @@ final class Settings_Definitions {
 	}
 
 	/**
-	 * 傍点描画方式の定義一覧を返す。
-	 *
-	 * 配列キーは保存値として使用する傍点描画方式ID。
-	 *
-	 * @return array<string, array{
-	 *     label:string,
-	 *     description:string
-	 * }>
-	 */
-	public function get_bouten_rendering_methods(): array {
-		return array(
-			Bouten_Rendering_Method::TEXT_EMPHASIS => array(
-				'label'       => __( 'CSS text-emphasis', 'ruby-markup-converter' ), // ja-jp: 'CSS text-emphasis'.
-				'description' => __(
-					'Renders bouten marks using the CSS text-emphasis property. This is the standard rendering method, but the appearance may vary slightly between browsers.',
-					'ruby-markup-converter'
-				), // ja-jp: 'CSS の text-emphasis プロパティを使用して傍点を描画します。標準的な描画方式ですが、表示はブラウザによってわずかに異なる場合があります。'.
-			),
-			Bouten_Rendering_Method::CUSTOM        => array(
-				'label'       => __( 'Custom Renderer', 'ruby-markup-converter' ), // ja-jp: '独自実装'.
-				'description' => __(
-					'Renders bouten marks by wrapping each character in separate HTML elements. Use this when you want finer control over positioning and appearance via CSS.',
-					'ruby-markup-converter'
-				), // ja-jp: '文字ごとにHTMLを分けて傍点を描画します。CSSによる位置調整や見た目を細かく調整したい場合に使用します。'.
-			),
-		);
-	}
-
-	/**
 	 * 保存値をキーとした定義を、統一した項目を持つ連番配列にする。
 	 *
-	 * @param array<string, array{label:string, description?:string}> $definitions 表示定義.
-	 * @return array<int, array{value:string, label:string, description:string}> 表示順の選択肢.
+	 * @param array<string, array{label:string, description?:string, description_items?:string[], description_note?:string}> $definitions 表示定義.
+	 * @return array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}> 表示順の選択肢.
 	 */
 	private function prepare_choices( array $definitions ): array {
 		$choices = array();
 		foreach ( $definitions as $value => $definition ) {
-			$choices[] = array(
-				'value'       => $value,
-				'label'       => $definition['label'],
-				'description' => $definition['description'] ?? '',
+			$choices[] = array_merge(
+				array(
+					'value'       => $value,
+					'label'       => $definition['label'],
+					'description' => '',
+				),
+				$definition
 			);
 		}
 		return $choices;

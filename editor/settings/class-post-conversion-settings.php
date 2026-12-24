@@ -17,7 +17,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** 保存はエディタと登録済みの投稿メタ REST API に委譲する。 */
-final class Admin_Post_Settings {
+final class Post_Conversion_Settings {
 	/**
 	 * 配置情報。
 	 *

@@ -282,7 +282,7 @@ ZIP内部の最上位は必ず `ruby-markup-converter/` とします。
 
 - [WordPress公式：Using Subversion](https://developer.wordpress.org/plugins/wordpress-org/how-to-use-subversion/)
 - [Composer公式：classmap](https://getcomposer.org/doc/04-schema.md#classmap)
-# 管理画面用 React の開発
+# 設定画面の開発
 
 既存のブロックと同じ `@wordpress/scripts` を使います。
 
@@ -292,21 +292,18 @@ ZIP内部の最上位は必ず `ruby-markup-converter/` とします。
 - `npm start`: ブロックの変更を監視。
 - `npm run start:admin`: 管理画面の変更を監視。
 
-管理画面のソースは `admin/src/`、生成物は `admin/build/` です。
+管理画面のソースは `admin/settings-page/src/admin-settings-page.ts` と `admin/settings-page/src/admin-settings-page.css` です。
 配布準備スクリプトも `npm run build` を使うため、両方を生成します。
-ソースは配布から除外し、生成物と依存関係・バージョンを含む `index.asset.php` は配布します。
+ソースは配布から除外します。設定画面は `admin/settings-page/build/admin-settings-page.js` と `admin/settings-page/build/admin-settings-page.css` を読み込みます。
+RTL の管理画面では、WordPress が `admin/settings-page/build/admin-settings-page-rtl.css` に切り替えます。
 
 管理画面の「設定 → Ruby Markup Converter」から開きます。
 URLは `/wp-admin/options-general.php?page=rubymaco-settings` です。
-旧PHP画面とモックアップは削除済みです。保存キー・保存値は従来のものを維持しています。
+フォームは `admin/settings-page/class-admin-settings-page-view.php` で描画し、WordPress 標準の `options.php` に送信します。
+保存キー・保存値は従来のものを維持しており、保存後は設定画面に戻ります。
 
-編集値は保存するまでReact内に保持します。保存中は編集と二重送信を防止し、
-成功時はチェック付きの保存済み表示になり、5秒後に通常表示へ戻ります。
-再編集時は未保存表示を優先します。通信失敗時は編集値を保持して再試行できます。
+PHP で変換例を生成します。傍点の種類や描画方式を変更すると、TypeScript が表示する例を切り替えます。
+記法の有効・無効にかかわらず変換例を確認できます。
 
-表示例は初回に全描画方式・傍点種類の組み合わせを取得し、画面内で保持します。
-記法の有効・無効にかかわらず変換例を表示し、傍点の切り替えは再通信せずに反映します。
-キャッシュは永続保存せず、ページ再読み込み時に再取得します。
-
-保存後の再読み込み、全解除、投稿への反映、通常メニューからのアクセス、
-他の管理画面に専用アセットを読み込まないことを確認してください。
+基本設定と互換性設定の切り替え、傍点プレビュー、全解除を含む保存と再読み込み、
+他の管理画面で専用アセットが読み込まれないことを確認してください。

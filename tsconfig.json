@@ -11,7 +11,7 @@
     "include": [
         "editor/src/**/*",
         "editor/settings/src/**/*",
-        "admin/src/**/*",
+        "admin/settings-page/src/**/*",
         "types/**/*"
     ]
 }
