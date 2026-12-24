@@ -1,6 +1,6 @@
 import './admin-settings-page.css';
 
-const root = document.getElementById( 'rubymaco-admin-root' );
+const root = document.getElementById( 'rubymaco-admin-settings-page' );
 const form = root?.querySelector( 'form' );
 const tabList = root?.querySelector( '.nav-tab-wrapper' );
 

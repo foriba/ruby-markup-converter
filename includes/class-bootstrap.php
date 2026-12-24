@@ -9,20 +9,20 @@ declare(strict_types=1);
 
 namespace Foriba\RubyMarkupConverter;
 
+use Foriba\RubyMarkupConverter\Admin\Admin_Category_Controller;
+use Foriba\RubyMarkupConverter\Admin\Admin_Settings_Page;
+use Foriba\RubyMarkupConverter\Admin\Post_Conversion_Settings;
 use Foriba\RubyMarkupConverter\Integration\Blocks;
+use Foriba\RubyMarkupConverter\Integration\Category_Conversion_Meta;
+use Foriba\RubyMarkupConverter\Integration\Excerpt_Filter;
 use Foriba\RubyMarkupConverter\Integration\Frontend_Assets;
 use Foriba\RubyMarkupConverter\Integration\Post_Content_Filter;
-use Foriba\RubyMarkupConverter\Integration\Shortcode;
-use Foriba\RubyMarkupConverter\Integration\Excerpt_Filter;
 use Foriba\RubyMarkupConverter\Integration\Post_Conversion_Meta;
-use Foriba\RubyMarkupConverter\Integration\Category_Conversion_Meta;
 use Foriba\RubyMarkupConverter\Integration\Settings_Options;
+use Foriba\RubyMarkupConverter\Integration\Shortcode;
 use Foriba\RubyMarkupConverter\Resolver\Conversion_Scope_Resolver;
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 use Foriba\RubyMarkupConverter\Service\Post_Markup_Stripper;
-use Foriba\RubyMarkupConverter\Admin\Admin_Settings_Page;
-use Foriba\RubyMarkupConverter\Admin\Post_Conversion_Settings;
-use Foriba\RubyMarkupConverter\Admin\Admin_Category_Controller;
 use Foriba\RubyMarkupConverter\Settings\Category_Conversion_Scope_Settings;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -69,30 +69,30 @@ final class Bootstrap {
 			return;
 		}
 
-		// 投稿ごとに変換範囲を判定する本文フィルターを登録する.
+		$markup_conversion_service = Markup_Conversion_Service::create_default();
+		$conversion_scope_resolver = Conversion_Scope_Resolver::create_default();
+
+		// 本文・ブロック・ショートコードの変換と、抜粋からの記法除去.
 		( new Post_Content_Filter(
-			Markup_Conversion_Service::create_default(),
-			Conversion_Scope_Resolver::create_default()
+			$markup_conversion_service,
+			$conversion_scope_resolver
 		) )->register_hooks();
 
-		// 独自ブロックの登録と、ブロック内の記法変換をフックに接続する.
 		( new Blocks(
-			Markup_Conversion_Service::create_default(),
-			Conversion_Scope_Resolver::create_default(),
+			$markup_conversion_service,
+			$conversion_scope_resolver,
 			$this->plugin_info->get_directory_path()
 		) )->register_hooks();
 
-		// [rubymaco] 内の記法を変換するショートコードを登録する.
 		( new Shortcode(
-			Markup_Conversion_Service::create_default(),
-			Conversion_Scope_Resolver::create_default()
+			$markup_conversion_service,
+			$conversion_scope_resolver
 		) )->register_hooks();
 
-		// 抜粋から記法を取り除くフィルターを登録する.
 		( new Excerpt_Filter(
 			new Post_Markup_Stripper(
-				Markup_Conversion_Service::create_default(),
-				Conversion_Scope_Resolver::create_default()
+				$markup_conversion_service,
+				$conversion_scope_resolver
 			)
 		) )->register_hooks();
 
@@ -102,20 +102,17 @@ final class Bootstrap {
 			$this->plugin_info->get_version()
 		) )->register_hooks();
 
-		// サイト全体の設定を標準の設定 API に登録する.
+		// 設定の登録先は、サイト全体が Settings API、投稿とカテゴリーがメタデータ.
 		Settings_Options::create_default()->register_hooks();
-
-		// 投稿別設定を標準の投稿メタ REST API に登録する.
 		( new Post_Conversion_Meta() )->register_hooks();
-
-		// カテゴリ別設定をタームメタとして登録する.
 		( new Category_Conversion_Meta() )->register_hooks();
 
-		// 標準カテゴリー画面の表示・保存を登録する.
+		// カテゴリー設定欄の表示と保存を登録する.
 		( new Admin_Category_Controller(
 			new Category_Conversion_Scope_Settings()
 		) )->register_hooks();
 
+		// 管理画面では、投稿編集画面とプラグイン設定画面のフックも登録する.
 		if ( is_admin() ) {
 			$this->boot_admin();
 		}
@@ -124,7 +121,7 @@ final class Bootstrap {
 	}
 
 	/**
-	 * 設定画面のフックを登録する.
+	 * 投稿別設定とプラグイン設定画面のフックを登録する.
 	 */
 	private function boot_admin(): void {
 		( new Post_Conversion_Settings( $this->plugin_info ) )->register_hooks();

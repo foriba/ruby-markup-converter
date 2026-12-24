@@ -75,12 +75,22 @@ foreach ( array( 'admin-settings-page.js', 'admin-settings-page.css' ) as $admin
 $GLOBALS['test_admin_capabilities'] = array( 'manage_options' => true );
 $settings_page->enqueue_assets( 'settings_page_rubymaco-settings' );
 unset( $GLOBALS['test_admin_capabilities'] );
-list( $admin_script ) = $GLOBALS['test_enqueued_scripts'];
-list( $admin_style )  = $GLOBALS['test_enqueued_styles'];
+list( $admin_script )                = $GLOBALS['test_enqueued_scripts'];
+list( $admin_style, $preview_style ) = $GLOBALS['test_enqueued_styles'];
+\check_same( 'rubymaco-admin-settings-page', $admin_script[0], 'admin JavaScript uses the settings page handle' );
+\check_same( 'rubymaco-admin-settings-page', $admin_style[0], 'admin stylesheet uses the settings page handle' );
+\check_same( 'rubymaco-admin-settings-page-preview', $preview_style[0], 'preview stylesheet uses the settings page preview handle' );
+\check_same( true, str_ends_with( $preview_style[1], '/public/css/ruby-markup-converter.css' ), 'preview uses the public stylesheet' );
 \check_same( 'admin-settings-page.js', basename( $admin_script[1] ), 'admin JavaScript is enqueued directly' );
 \check_same( array(), $admin_script[2], 'admin JavaScript has no script dependencies' );
 \check_same( (string) filemtime( $admin_build_dir . 'admin-settings-page.js' ), $admin_script[3], 'JavaScript uses its file modification time' );
 \check_same( 'admin-settings-page.css', basename( $admin_style[1] ), 'admin stylesheet is enqueued directly' );
 \check_same( (string) filemtime( $admin_build_dir . 'admin-settings-page.css' ), $admin_style[3], 'stylesheet uses its file modification time' );
-\check_same( 'replace', $GLOBALS['test_style_data']['rubymaco-admin-app']['rtl'] ?? null, 'admin stylesheet is replaced by its RTL version' );
+\check_same( 'replace', $GLOBALS['test_style_data']['rubymaco-admin-settings-page']['rtl'] ?? null, 'admin stylesheet is replaced by its RTL version' );
 \check_same( true, is_file( $admin_build_dir . 'admin-settings-page-rtl.css' ), 'RTL stylesheet exists' );
+// phpcs:disable WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents -- Read local build output in the CLI test suite.
+foreach ( array( 'admin-settings-page.css', 'admin-settings-page-rtl.css', 'admin-settings-page.js' ) as $admin_file ) {
+	$admin_asset = file_get_contents( $admin_build_dir . $admin_file );
+	\check_same( true, is_string( $admin_asset ) && str_contains( $admin_asset, 'rubymaco-admin-settings-page' ), $admin_file . ' targets the settings page root' );
+}
+// phpcs:enable WordPress.WP.AlternativeFunctions.file_get_contents_file_get_contents

@@ -4,7 +4,7 @@ Tags: ruby, japanese, typography, block, converter
 Requires at least: 6.8
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.4.1
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -116,6 +116,9 @@ Uninstalling the plugin removes its saved settings, including the category and p
 
 == Changelog ==
 
+= 1.5.0 =
+- Improved: Made the settings screen easier to use and added guidance on choosing where to apply conversion and getting started.
+
 = 1.4.1 =
 - Fixed: Prefixed the autoloader path variable to avoid potential naming conflicts.
 - Fixed: The recovery notice now appears in Network Admin when the plugin autoloader is missing.
@@ -160,6 +163,10 @@ Uninstalling the plugin removes its saved settings, including the category and p
 - Initial public release.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+
+The settings screen now includes clearer guidance on where to apply conversion. Your existing settings are preserved, and no action is required after updating.
 
 = 1.4.0 =
 

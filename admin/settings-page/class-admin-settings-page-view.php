@@ -41,7 +41,7 @@ final class Admin_Settings_Page_View {
 		$basic_tab         = __( 'Basic Settings', 'ruby-markup-converter' );
 		$compatibility_tab = __( 'Compatibility Settings', 'ruby-markup-converter' );
 		?>
-		<div class="wrap" id="rubymaco-admin-root">
+		<div class="wrap" id="rubymaco-admin-settings-page">
 			<div class="rubymaco-page-header">
 				<h1><?php echo esc_html( $page_title ); ?></h1>
 			</div>
@@ -56,7 +56,7 @@ final class Admin_Settings_Page_View {
 						<span class="screen-reader-text"> <?php echo esc_html__( '(opens in a new tab)', 'ruby-markup-converter' ); ?></span>
 					</a>
 				</div>
-				<p class="rubymaco-page-description"><?php echo esc_html__( 'This plugin converts ruby and bouten markup into a format WordPress can display. Your theme controls the line spacing and layout of the content. If lines with ruby are too close together, adjust the spacing in your site’s CSS as needed.', 'ruby-markup-converter' ); ?></p>
+				<p class="rubymaco-page-description"><?php echo esc_html__( 'This plugin converts ruby and bouten markup into a format WordPress can display. Your theme controls the line spacing and layout of the content. If lines with ruby or bouten are too close together, adjust the spacing in your site’s CSS as needed.', 'ruby-markup-converter' ); ?></p>
 				<nav class="nav-tab-wrapper" aria-label="<?php echo esc_attr( $page_title ); ?>">
 					<a
 						class="nav-tab nav-tab-active"

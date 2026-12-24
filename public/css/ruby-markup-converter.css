@@ -1,41 +1,48 @@
 @charset "UTF-8";
+
 .rubymaco-bouten {
-  display: inline;
+	display: inline;
 }
 
 .rubymaco-bouten--custom {
-  display: inline;
+	display: inline;
 }
+
 .rubymaco-bouten--custom .rubymaco-bouten__char {
-  position: relative;
-  display: inline-block;
+	position: relative;
+	display: inline-block;
 }
+
 .rubymaco-bouten--custom .rubymaco-bouten__char::before {
-  position: absolute;
-  left: 50%;
-  top: -0.65em;
-  transform: translateX(-50%);
-  font-size: 0.5em;
-  line-height: 1;
-  white-space: nowrap;
-  pointer-events: none;
+	position: absolute;
+	left: 50%;
+	top: -0.65em;
+	transform: translateX(-50%);
+	font-size: 0.5em;
+	line-height: 1;
+	white-space: nowrap;
+	pointer-events: none;
 }
+
 .rubymaco-bouten--custom.rubymaco-bouten--dot .rubymaco-bouten__char::before {
-  content: "•";
+	content: "•";
 }
+
 .rubymaco-bouten--custom.rubymaco-bouten--sesame .rubymaco-bouten__char::before {
-  content: "﹅";
+	content: "﹅";
 }
 
 .rubymaco-bouten--text-emphasis {
-  -webkit-text-emphasis-position: over right;
-  text-emphasis-position: over right;
+	-webkit-text-emphasis-position: over right;
+	text-emphasis-position: over right;
 }
+
 .rubymaco-bouten--text-emphasis.rubymaco-bouten--dot {
-  -webkit-text-emphasis: filled dot;
-  text-emphasis: filled dot;
+	-webkit-text-emphasis: filled dot;
+	text-emphasis: filled dot;
 }
+
 .rubymaco-bouten--text-emphasis.rubymaco-bouten--sesame {
-  -webkit-text-emphasis: filled sesame;
-  text-emphasis: filled sesame;
+	-webkit-text-emphasis: filled sesame;
+	text-emphasis: filled sesame;
 }

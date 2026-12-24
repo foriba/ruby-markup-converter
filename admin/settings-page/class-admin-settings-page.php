@@ -77,7 +77,7 @@ final class Admin_Settings_Page {
 		if ( is_file( $directory . 'admin-settings-page.js' ) ) {
 			$modified = filemtime( $directory . 'admin-settings-page.js' );
 			wp_enqueue_script(
-				'rubymaco-admin-app',
+				'rubymaco-admin-settings-page',
 				$asset_url . 'admin-settings-page.js',
 				array(),
 				false === $modified ? $version : (string) $modified,
@@ -87,16 +87,16 @@ final class Admin_Settings_Page {
 		if ( is_file( $directory . 'admin-settings-page.css' ) ) {
 			$modified = filemtime( $directory . 'admin-settings-page.css' );
 			wp_enqueue_style(
-				'rubymaco-admin-app',
+				'rubymaco-admin-settings-page',
 				$asset_url . 'admin-settings-page.css',
 				array(),
 				false === $modified ? $version : (string) $modified
 			);
-			wp_style_add_data( 'rubymaco-admin-app', 'rtl', 'replace' );
+			wp_style_add_data( 'rubymaco-admin-settings-page', 'rtl', 'replace' );
 		}
 		// 投稿と同じ傍点をプレビューするための描画用スタイルは維持する.
 		wp_enqueue_style(
-			'rubymaco-admin-preview',
+			'rubymaco-admin-settings-page-preview',
 			$this->plugin_info->get_directory_url() . 'public/css/ruby-markup-converter.css',
 			array(),
 			$this->plugin_info->get_version()
