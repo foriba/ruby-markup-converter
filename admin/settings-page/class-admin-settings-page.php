@@ -96,7 +96,7 @@ final class Admin_Settings_Page {
 		}
 		// 投稿と同じ傍点をプレビューするための描画用スタイルは維持する.
 		wp_enqueue_style(
-			'rubymaco-admin-preview',
+			'rubymaco-admin-settings-page-preview',
 			$this->plugin_info->get_directory_url() . 'public/css/ruby-markup-converter.css',
 			array(),
 			$this->plugin_info->get_version()

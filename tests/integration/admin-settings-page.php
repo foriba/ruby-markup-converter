@@ -75,10 +75,12 @@ foreach ( array( 'admin-settings-page.js', 'admin-settings-page.css' ) as $admin
 $GLOBALS['test_admin_capabilities'] = array( 'manage_options' => true );
 $settings_page->enqueue_assets( 'settings_page_rubymaco-settings' );
 unset( $GLOBALS['test_admin_capabilities'] );
-list( $admin_script ) = $GLOBALS['test_enqueued_scripts'];
-list( $admin_style )  = $GLOBALS['test_enqueued_styles'];
+list( $admin_script )                = $GLOBALS['test_enqueued_scripts'];
+list( $admin_style, $preview_style ) = $GLOBALS['test_enqueued_styles'];
 \check_same( 'rubymaco-admin-settings-page', $admin_script[0], 'admin JavaScript uses the settings page handle' );
 \check_same( 'rubymaco-admin-settings-page', $admin_style[0], 'admin stylesheet uses the settings page handle' );
+\check_same( 'rubymaco-admin-settings-page-preview', $preview_style[0], 'preview stylesheet uses the settings page preview handle' );
+\check_same( true, str_ends_with( $preview_style[1], '/public/css/ruby-markup-converter.css' ), 'preview uses the public stylesheet' );
 \check_same( 'admin-settings-page.js', basename( $admin_script[1] ), 'admin JavaScript is enqueued directly' );
 \check_same( array(), $admin_script[2], 'admin JavaScript has no script dependencies' );
 \check_same( (string) filemtime( $admin_build_dir . 'admin-settings-page.js' ), $admin_script[3], 'JavaScript uses its file modification time' );
