@@ -136,60 +136,78 @@ final class Admin_Settings_Page_View {
 					</div>
 				</div>
 			<?php endforeach; ?>
-			<div class="notice notice-info inline rubymaco-scope-details rubymaco-scope-tip">
-				<h3><?php echo esc_html__( 'Getting started', 'ruby-markup-converter' ); ?></h3>
-				<p><?php echo esc_html__( 'To get started, keep “Apply Only Within Selected Areas” selected and choose how to specify the content you want to convert.', 'ruby-markup-converter' ); ?></p>
-				<ul>
-					<li><?php echo esc_html__( 'If you want to convert only a few posts or pages, we recommend choosing “Convert the full text of this post” or “Convert the full text of this page” in the Ruby Markup Converter panel in the editor.', 'ruby-markup-converter' ); ?></li>
-					<li><?php echo esc_html__( 'If you want to convert all posts in a category such as Novels, edit the category under Posts > Categories and check “Convert the full text of posts in this category and its descendants.” in the Ruby Markup Converter section.', 'ruby-markup-converter' ); ?></li>
-				</ul>
-			</div>
-			<div class="notice inline rubymaco-scope-details rubymaco-scope-exclusions">
-				<h3><?php echo esc_html__( 'Where markup is not converted', 'ruby-markup-converter' ); ?></h3>
-				<p><?php echo esc_html__( 'The following content is excluded from conversion in both modes.', 'ruby-markup-converter' ); ?></p>
-				<ul>
-					<li>
-						<span class="rubymaco-scope-exclusion-label"><?php echo esc_html__( 'Existing ruby', 'ruby-markup-converter' ); ?></span>
-						&mdash;
-						<?php
-						printf(
-							/* translators: %s: <ruby> element. */
-							esc_html__( 'Markup inside %s is not converted.', 'ruby-markup-converter' ),
-							'<code>&lt;ruby&gt;</code>'
-						);
-						?>
-					</li>
-					<li>
-						<span class="rubymaco-scope-exclusion-label"><?php echo esc_html__( 'Code and preformatted text', 'ruby-markup-converter' ); ?></span>
-						&mdash;
-						<?php
-						printf(
-							/* translators: 1: <code> element, 2: <pre> element. */
-							esc_html__( 'Markup inside %1$s or %2$s is not converted to preserve code examples and preformatted text. This includes WordPress Code and Preformatted blocks.', 'ruby-markup-converter' ),
-							'<code>&lt;code&gt;</code>',
-							'<code>&lt;pre&gt;</code>'
-						);
-						?>
-					</li>
-					<li>
-						<span class="rubymaco-scope-exclusion-label"><?php echo esc_html__( 'Scripts, styles, and related elements', 'ruby-markup-converter' ); ?></span>
-						&mdash;
-						<?php
-						printf(
-							/* translators: 1: <script>, 2: <style>, 3: <textarea>, 4: <title>, 5: <noscript>, 6: <template>. */
-							esc_html__( 'Markup inside %1$s, %2$s, %3$s, %4$s, %5$s, or %6$s is not converted to avoid affecting how the page works or looks, or changing the contents of input fields.', 'ruby-markup-converter' ),
-							'<code>&lt;script&gt;</code>',
-							'<code>&lt;style&gt;</code>',
-							'<code>&lt;textarea&gt;</code>',
-							'<code>&lt;title&gt;</code>',
-							'<code>&lt;noscript&gt;</code>',
-							'<code>&lt;template&gt;</code>'
-						);
-						?>
-					</li>
-				</ul>
-			</div>
+			<?php $this->render_conversion_scope_tip(); ?>
+			<?php $this->render_conversion_scope_exclusions(); ?>
 		</fieldset>
+		<?php
+	}
+
+	/**
+	 * はじめて使う方への案内を描画する。
+	 */
+	private function render_conversion_scope_tip(): void {
+		?>
+		<div class="notice notice-info inline rubymaco-scope-details rubymaco-scope-tip">
+			<h3><?php echo esc_html__( 'Getting started', 'ruby-markup-converter' ); ?></h3>
+			<p><?php echo esc_html__( 'To get started, keep “Apply Only Within Selected Areas” selected and choose how to specify the content you want to convert.', 'ruby-markup-converter' ); ?></p>
+			<ul>
+				<li><?php echo esc_html__( 'If you want to convert only a few posts or pages, we recommend choosing “Convert the full text of this post” or “Convert the full text of this page” in the Ruby Markup Converter panel in the editor.', 'ruby-markup-converter' ); ?></li>
+				<li><?php echo esc_html__( 'If you want to convert all posts in a category such as Novels, edit the category under Posts > Categories and check “Convert the full text of posts in this category and its descendants.” in the Ruby Markup Converter section.', 'ruby-markup-converter' ); ?></li>
+			</ul>
+		</div>
+		<?php
+	}
+
+	/**
+	 * 変換対象外の箇所を描画する。
+	 */
+	private function render_conversion_scope_exclusions(): void {
+		?>
+		<div class="notice inline rubymaco-scope-details rubymaco-scope-exclusions">
+			<h3><?php echo esc_html__( 'Where markup is not converted', 'ruby-markup-converter' ); ?></h3>
+			<p><?php echo esc_html__( 'The following content is excluded from conversion in both modes.', 'ruby-markup-converter' ); ?></p>
+			<ul>
+				<li>
+					<span class="rubymaco-scope-exclusion-label"><?php echo esc_html__( 'Existing ruby', 'ruby-markup-converter' ); ?></span>
+					&mdash;
+					<?php
+					printf(
+						/* translators: %s: <ruby> element. */
+						esc_html__( 'Markup inside %s is not converted.', 'ruby-markup-converter' ),
+						'<code>&lt;ruby&gt;</code>'
+					);
+					?>
+				</li>
+				<li>
+					<span class="rubymaco-scope-exclusion-label"><?php echo esc_html__( 'Code and preformatted text', 'ruby-markup-converter' ); ?></span>
+					&mdash;
+					<?php
+					printf(
+						/* translators: 1: <code> element, 2: <pre> element. */
+						esc_html__( 'Markup inside %1$s or %2$s is not converted to preserve code examples and preformatted text. This includes WordPress Code and Preformatted blocks.', 'ruby-markup-converter' ),
+						'<code>&lt;code&gt;</code>',
+						'<code>&lt;pre&gt;</code>'
+					);
+					?>
+				</li>
+				<li>
+					<span class="rubymaco-scope-exclusion-label"><?php echo esc_html__( 'Scripts, styles, and related elements', 'ruby-markup-converter' ); ?></span>
+					&mdash;
+					<?php
+					printf(
+						/* translators: 1: <script>, 2: <style>, 3: <textarea>, 4: <title>, 5: <noscript>, 6: <template>. */
+						esc_html__( 'Markup inside %1$s, %2$s, %3$s, %4$s, %5$s, or %6$s is not converted to avoid affecting how the page works or looks, or changing the contents of input fields.', 'ruby-markup-converter' ),
+						'<code>&lt;script&gt;</code>',
+						'<code>&lt;style&gt;</code>',
+						'<code>&lt;textarea&gt;</code>',
+						'<code>&lt;title&gt;</code>',
+						'<code>&lt;noscript&gt;</code>',
+						'<code>&lt;template&gt;</code>'
+					);
+					?>
+				</li>
+			</ul>
+		</div>
 		<?php
 	}
 
