@@ -206,7 +206,7 @@ final class Admin_Settings_Page_View {
 			<h2 id="rubymaco-rules"><?php echo esc_html__( 'Markup Rules', 'ruby-markup-converter' ); ?></h2>
 			<div class="notice notice-warning inline">
 				<p><strong><?php echo esc_html__( 'Notes', 'ruby-markup-converter' ); ?></strong></p>
-				<p><?php echo esc_html__( 'Nested markup is not supported. Placing one notation inside another may produce unexpected results. If the output differs from what you intended, check the text and the combination of notations.', 'ruby-markup-converter' ); ?></p>
+				<p><?php echo esc_html__( 'Ruby and bouten markup can be used in separate parts of the same sentence. Nesting one notation inside another is unsupported, and some markup may appear as written. If the output differs from what you intended, check what you wrote and how you combined the notations.', 'ruby-markup-converter' ); ?></p>
 			</div>
 			<?php // 空の要素は既存の正規化で除外され、全解除でも空配列を保存できる. ?>
 			<input
