@@ -91,6 +91,32 @@
 	line-height: inherit;
 }
 
+#rubymaco-admin-root .notice.inline.rubymaco-scope-exclusions {
+	margin: 12px 0 0;
+	background-color: #f0f0f1;
+}
+
+#rubymaco-admin-root .notice.inline.rubymaco-scope-tip {
+	margin: 24px 0 0;
+	background-color: #f0f6fc;
+}
+
+#rubymaco-admin-root .rubymaco-scope-exclusions > h3,
+#rubymaco-admin-root .rubymaco-scope-tip > h3 {
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.54;
+}
+
+#rubymaco-admin-root .rubymaco-scope-exclusion-label {
+	font-weight: 600;
+}
+
+#rubymaco-admin-root .rubymaco-scope-exclusions > h3 + p,
+#rubymaco-admin-root .rubymaco-scope-tip > h3 + p {
+	margin-block-start: 4px;
+}
+
 #rubymaco-admin-root .rubymaco-scope-details > p {
 	margin: 0;
 	font-size: inherit;
