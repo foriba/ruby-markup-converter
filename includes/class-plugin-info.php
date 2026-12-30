@@ -17,10 +17,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * メインファイルを基に取得した情報を、変更用メソッドを持たずに公開する。
+ * プラグインのメインファイルのパス、ディレクトリパス、公開 URL、バージョンを保持する。
  *
- * WordPress の読み込み後に生成する。ヘッダーは生成時に一度だけ読み取り、
- * フック登録、定数の定義、設定の読み書きは行わない。
+ * WordPress の読み込み後に from_file() で生成する。
+ * メインファイルのヘッダーは生成時に一度だけ読み取る。
  */
 final class Plugin_Info {
 	/**
@@ -31,7 +31,7 @@ final class Plugin_Info {
 	private string $plugin_file_path;
 
 	/**
-	 * 末尾にスラッシュを含むディレクトリ。
+	 * 末尾にスラッシュを含むディレクトリパス。
 	 *
 	 * @var string
 	 */
@@ -52,16 +52,37 @@ final class Plugin_Info {
 	private string $plugin_version;
 
 	/**
-	 * メインファイルからプラグイン情報を取得する。
+	 * 取得済みのプラグイン情報を保持する。
 	 *
-	 * 呼び出し元から渡されたメインファイルの絶対パス __FILE__ をそのまま保持する.
-	 * realpath() によるパスの再解決はおこなわない.
-	 *
-	 * @param string $plugin_file_path メインファイルの絶対パス。__FILE__ を渡す.
-	 * @throws InvalidArgumentException ファイルを読み取れない場合.
-	 * @throws RuntimeException プラグインの version ヘッダーが空の場合.
+	 * @param string $plugin_file_path      メインファイルの絶対パス.
+	 * @param string $plugin_directory_path 末尾にスラッシュを含むディレクトリパス.
+	 * @param string $plugin_directory_url  末尾にスラッシュを含む公開 URL.
+	 * @param string $plugin_version        プラグインのバージョン.
 	 */
-	public function __construct( string $plugin_file_path ) {
+	private function __construct(
+		string $plugin_file_path,
+		string $plugin_directory_path,
+		string $plugin_directory_url,
+		string $plugin_version
+	) {
+		$this->plugin_file_path      = $plugin_file_path;
+		$this->plugin_directory_path = $plugin_directory_path;
+		$this->plugin_directory_url  = $plugin_directory_url;
+		$this->plugin_version        = $plugin_version;
+	}
+
+	/**
+	 * メインファイルからプラグイン情報を取得してインスタンスを生成する。
+	 *
+	 * 引数で受け取ったメインファイルのパスをそのまま保持する。
+	 * 呼び出し元ではメインファイルの __FILE__ を渡す。
+	 *
+	 * @param string $plugin_file_path メインファイルの絶対パス.
+	 * @return self プラグイン情報.
+	 * @throws InvalidArgumentException ファイルを読み取れない場合.
+	 * @throws RuntimeException プラグインの Version ヘッダーが空の場合.
+	 */
+	public static function from_file( string $plugin_file_path ): self {
 		if ( ! is_file( $plugin_file_path ) || ! is_readable( $plugin_file_path ) ) {
 			throw new InvalidArgumentException( 'The plugin main file must be readable.' );
 		}
@@ -71,10 +92,12 @@ final class Plugin_Info {
 			throw new RuntimeException( 'The plugin Version header must not be empty.' );
 		}
 
-		$this->plugin_file_path      = $plugin_file_path;
-		$this->plugin_directory_path = plugin_dir_path( $plugin_file_path );
-		$this->plugin_directory_url  = plugin_dir_url( $plugin_file_path );
-		$this->plugin_version        = $headers['version'];
+		return new self(
+			$plugin_file_path,
+			plugin_dir_path( $plugin_file_path ),
+			plugin_dir_url( $plugin_file_path ),
+			$headers['version'],
+		);
 	}
 
 	/**
@@ -87,9 +110,9 @@ final class Plugin_Info {
 	}
 
 	/**
-	 * プラグインのディレクトリを返す。
+	 * プラグインのディレクトリパスを返す。
 	 *
-	 * @return string 末尾にスラッシュを含むディレクトリ.
+	 * @return string 末尾にスラッシュを含むディレクトリパス.
 	 */
 	public function get_directory_path(): string {
 		return $this->plugin_directory_path;

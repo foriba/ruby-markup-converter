@@ -76,7 +76,7 @@ check_same(
 	'init callback order'
 );
 
-$bootstrap = new Bootstrap( new Plugin_Info( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
+$bootstrap = new Bootstrap( Plugin_Info::from_file( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
 $bootstrap->boot();
 $before_boot = array();
 foreach ( $GLOBALS['wp_filter'] as $hook => $hook_object ) {
