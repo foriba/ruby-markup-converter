@@ -62,17 +62,33 @@ final class Bootstrap {
 	/**
 	 * 必要な機能を生成し、WordPress に処理を登録する.
 	 *
-	 * 同じインスタンスで再度呼び出された場合は、何もせずに終了する.
+	 * 同じインスタンスでは、フックの登録が完了した後の呼び出しをスキップする.
 	 */
 	public function boot(): void {
 		if ( $this->booted ) {
 			return;
 		}
 
+		$this->register_content_hooks();
+		$this->register_frontend_asset_hooks();
+		$this->register_settings_hooks();
+
+		// カテゴリー設定欄のフックは上の register_settings_hooks() で登録済み.
+		// 投稿編集画面とプラグイン設定画面のフックは is_admin() が true の場合に登録する.
+		if ( is_admin() ) {
+			$this->register_admin_hooks();
+		}
+
+		$this->booted = true;
+	}
+
+	/**
+	 * 本文・ブロック・ショートコードの変換と、抜粋からの記法除去を登録する.
+	 */
+	private function register_content_hooks(): void {
 		$markup_conversion_service = Markup_Conversion_Service::create_default();
 		$conversion_scope_resolver = Conversion_Scope_Resolver::create_default();
 
-		// 本文・ブロック・ショートコードの変換と、抜粋からの記法除去.
 		( new Post_Content_Filter(
 			$markup_conversion_service,
 			$conversion_scope_resolver
@@ -95,13 +111,22 @@ final class Bootstrap {
 				$conversion_scope_resolver
 			)
 		) )->register_hooks();
+	}
 
-		// 公開画面でルビ・傍点用 CSS を読み込むフックを登録する.
+	/**
+	 * 公開画面でルビ・傍点用 CSS を読み込むフックを登録する.
+	 */
+	private function register_frontend_asset_hooks(): void {
 		( new Frontend_Assets(
 			$this->plugin_info->get_directory_url(),
 			$this->plugin_info->get_version()
 		) )->register_hooks();
+	}
 
+	/**
+	 * サイト全体・投稿・カテゴリーの設定と、カテゴリー設定欄のフックを登録する.
+	 */
+	private function register_settings_hooks(): void {
 		// 設定の登録先は、サイト全体が Settings API、投稿とカテゴリーがメタデータ.
 		Settings_Options::create_default()->register_hooks();
 		( new Post_Conversion_Meta() )->register_hooks();
@@ -111,19 +136,12 @@ final class Bootstrap {
 		( new Admin_Category_Controller(
 			new Category_Conversion_Scope_Settings()
 		) )->register_hooks();
-
-		// 管理画面では、投稿編集画面とプラグイン設定画面のフックも登録する.
-		if ( is_admin() ) {
-			$this->boot_admin();
-		}
-
-		$this->booted = true;
 	}
 
 	/**
 	 * 投稿別設定とプラグイン設定画面のフックを登録する.
 	 */
-	private function boot_admin(): void {
+	private function register_admin_hooks(): void {
 		( new Post_Conversion_Settings( $this->plugin_info ) )->register_hooks();
 		( new Admin_Settings_Page( $this->plugin_info ) )->register_hooks();
 	}
