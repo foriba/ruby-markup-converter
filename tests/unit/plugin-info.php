@@ -13,7 +13,7 @@ foreach ( $GLOBALS['wp_filter'] as $info_hook => $info_hook_object ) {
 	$info_hooks_before[ $info_hook ] = $info_hook_object->callbacks;
 }
 $info_options_before = $GLOBALS['test_options'];
-$plugin_info         = new Plugin_Info( $plugin_main_file );
+$plugin_info         = Plugin_Info::from_file( $plugin_main_file );
 check_same( $plugin_main_file, $plugin_info->get_file_path(), 'plugin main file' );
 check_same( dirname( $plugin_main_file ) . '/', $plugin_info->get_directory_path(), 'plugin directory with trailing slash' );
 check_same( plugin_dir_url( $plugin_main_file ), $plugin_info->get_directory_url(), 'plugin URL uses WordPress API' );
@@ -34,7 +34,7 @@ foreach ( array( 'plugin_file_path', 'plugin_directory_path', 'plugin_directory_
 foreach ( array( '', __DIR__ . '/missing-plugin.php', __DIR__ ) as $invalid_plugin_file ) {
 	$info_exception = false;
 	try {
-		new Plugin_Info( $invalid_plugin_file );
+		Plugin_Info::from_file( $invalid_plugin_file );
 	} catch ( InvalidArgumentException $error ) {
 		$info_exception = true;
 	}
@@ -42,7 +42,7 @@ foreach ( array( '', __DIR__ . '/missing-plugin.php', __DIR__ ) as $invalid_plug
 }
 $info_exception = false;
 try {
-	new Plugin_Info( __FILE__ );
+	Plugin_Info::from_file( __FILE__ );
 } catch ( RuntimeException $error ) {
 	$info_exception = true;
 }

@@ -59,4 +59,4 @@ if ( is_readable( $rubymaco_autoload_path ) ) {
 // テーマ・他プラグイン向けの公開関数を読み込む.
 require_once __DIR__ . '/includes/public-functions.php';
 
-( new Bootstrap( new Plugin_Info( __FILE__ ) ) )->boot();
+( new Bootstrap( Plugin_Info::from_file( __FILE__ ) ) )->boot();

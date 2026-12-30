@@ -51,7 +51,7 @@ function wp_style_add_data( $handle, $key, $value ) {
 	return true;
 }
 
-$settings_page                    = new Admin_Settings_Page( new Plugin_Info( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
+$settings_page                    = new Admin_Settings_Page( Plugin_Info::from_file( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
 $GLOBALS['test_enqueued_scripts'] = array();
 $GLOBALS['test_enqueued_styles']  = array();
 $settings_page->enqueue_assets( 'unrelated' );
