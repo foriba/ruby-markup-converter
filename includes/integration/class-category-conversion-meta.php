@@ -75,6 +75,8 @@ final class Category_Conversion_Meta {
 	 * @return string 指定値、またはそれ以外の場合は空文字.
 	 */
 	public function sanitize( $value ): string {
-		return Category_Conversion_Scope_Settings::FULL_CONTENT === $value ? Category_Conversion_Scope_Settings::FULL_CONTENT : '';
+		return Category_Conversion_Scope_Settings::FULL_CONTENT === $value
+			? Category_Conversion_Scope_Settings::FULL_CONTENT
+			: '';
 	}
 }
