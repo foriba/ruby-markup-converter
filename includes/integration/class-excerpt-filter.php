@@ -121,9 +121,6 @@ final class Excerpt_Filter {
 	 * @return string 記法を取り除いた本文.
 	 */
 	public function filter_content( string $content ): string {
-		if ( array() === $this->post_ids ) {
-			return $content;
-		}
 		return $this->strip( $content );
 	}
 
