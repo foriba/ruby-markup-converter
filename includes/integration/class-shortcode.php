@@ -24,6 +24,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Shortcode {
 	/**
+	 * ショートコード名。
+	 */
+	public const TAG = 'rubymaco';
+
+	/**
 	 * 記法の変換サービス。
 	 *
 	 * @var Markup_Conversion_Service
@@ -54,13 +59,11 @@ final class Shortcode {
 	/**
 	 * ショートコード rubymaco を登録する。
 	 *
-	 * 互換性維持のため、ショートコード名（投稿本文に保存）は変更不可。
-	 *
 	 * 同じインスタンスで再登録しても同じコールバックで上書きされる。
 	 */
 	public function register_hooks(): void {
 		add_shortcode(
-			'rubymaco',
+			self::TAG,
 			array( $this, 'render_shortcode' )
 		);
 	}
@@ -75,11 +78,11 @@ final class Shortcode {
 	 * @return string タグを外した本文.
 	 */
 	public static function unwrap( string $content ): string {
-		if ( false === strpos( $content, '[rubymaco' ) ) {
+		if ( false === strpos( $content, '[' . self::TAG ) ) {
 			return $content;
 		}
 		return (string) preg_replace_callback(
-			'/' . get_shortcode_regex( array( 'rubymaco' ) ) . '/',
+			'/' . get_shortcode_regex( array( self::TAG ) ) . '/',
 			static fn( array $m ): string => '[' === $m[1] && ']' === $m[6] ? $m[0] : self::unwrap( $m[5] ),
 			$content
 		);

@@ -97,7 +97,7 @@ final class Excerpt_Filter {
 		if ( array() === $this->post_ids ) {
 			return $tags;
 		}
-		return array_values( array_diff( $tags, array( 'rubymaco' ) ) );
+		return array_values( array_diff( $tags, array( Shortcode::TAG ) ) );
 	}
 
 	/**
