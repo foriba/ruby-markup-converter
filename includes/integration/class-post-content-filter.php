@@ -53,29 +53,14 @@ final class Post_Content_Filter {
 	}
 
 	/**
-	 * 本文フィルターを接続する起動時のフックを登録する。
-	 *
-	 * 同じインスタンスの再登録は WordPress が同一コールバックとして扱う。
-	 */
-	public function register_hooks(): void {
-		add_action(
-			'init',
-			array( $this, 'register_content_filter' )
-		);
-	}
-
-	/**
 	 * 設定にかかわらず本文フィルターを登録する。
 	 *
 	 * ブロック描画の do_blocks() より前の優先度 8 で、その投稿の保存本文を変換する。
 	 * 描画済みの別投稿の本文を外側の投稿設定で再変換しない。
+	 * 同じインスタンスの再登録は WordPress が同一コールバックとして扱う。
 	 */
-	public function register_content_filter(): void {
-		add_filter(
-			'the_content',
-			array( $this, 'filter_content' ),
-			8
-		);
+	public function register_hooks(): void {
+		add_filter( 'the_content', array( $this, 'filter_content' ), 8 );
 	}
 
 	/**
@@ -85,7 +70,8 @@ final class Post_Content_Filter {
 	 * @return string 変換後の投稿本文.
 	 */
 	public function filter_content( string $content ): string {
-		if ( Conversion_Scope_Policy::FULL_CONTENT !== $this->conversion_scope_resolver->get( Post_Context::current_id() ) ) {
+		$conversion_scope = $this->conversion_scope_resolver->get( Post_Context::current_id() );
+		if ( Conversion_Scope_Policy::FULL_CONTENT !== $conversion_scope ) {
 			return $content;
 		}
 		return $this->markup_conversion_service->convert( $content );

@@ -16,13 +16,12 @@ use Foriba\RubyMarkupConverter\Plugin_Info;
 
 $registered_content_filters = array_values(
 	array_filter(
-		$GLOBALS['wp_filter']['init']->callbacks[10],
+		$GLOBALS['wp_filter']['the_content']->callbacks[8],
 		static fn( array $entry ): bool => is_array( $entry['function'] ) && $entry['function'][0] instanceof Post_Content_Filter
 	)
 );
 check_same( 1, count( $registered_content_filters ), 'Bootstrap registers one post content filter' );
-$registered_init_callback    = $registered_content_filters[0]['function'];
-$registered_content_callback = array( $registered_init_callback[0], 'filter_content' );
+$registered_content_callback = $registered_content_filters[0]['function'];
 
 $registered_blocks = array_values(
 	array_filter(
@@ -55,7 +54,7 @@ check_same( false, has_action( 'admin_init', 'rubymaco_register_settings' ), 'le
 check_same( false, has_action( 'admin_menu', 'rubymaco_add_settings_page' ), 'legacy menu registration removed' );
 
 foreach ( array(
-	array( 'init', $registered_init_callback, 10, 1 ),
+	array( 'the_content', $registered_content_callback, 8, 1 ),
 	array( 'init', $registered_block_init_callback, 10, 1 ),
 	array( 'wp_enqueue_scripts', $registered_assets_callback, 10, 1 ),
 	array( 'render_block_rubymaco/content', $registered_block_callback, 10, 3 ),
@@ -68,13 +67,6 @@ foreach ( array(
 $registered_shortcode_callback = $GLOBALS['shortcode_tags']['rubymaco'];
 check_same( true, is_array( $registered_shortcode_callback ) && $registered_shortcode_callback[0] instanceof Shortcode, 'shortcode instance' );
 check_same( 'render_shortcode', $registered_shortcode_callback[1], 'shortcode callback' );
-check_same( false, has_filter( 'the_content', $registered_content_callback ), 'content filter remains deferred until init' );
-$init_callbacks = array_keys( $GLOBALS['wp_filter']['init']->callbacks[10] );
-check_same(
-	true,
-	array_search( _wp_filter_build_unique_id( 'init', $registered_init_callback, 10 ), $init_callbacks, true ) < array_search( _wp_filter_build_unique_id( 'init', $registered_block_init_callback, 10 ), $init_callbacks, true ),
-	'init callback order'
-);
 
 $bootstrap = new Bootstrap( Plugin_Info::from_file( dirname( __DIR__, 2 ) . '/ruby-markup-converter.php' ) );
 $bootstrap->boot();
@@ -107,11 +99,14 @@ foreach ( $GLOBALS['wp_filter']['wp_enqueue_scripts']->callbacks[10] as $entry )
 }
 
 // 別インスタンスの起動テストで追加したコールバックを取り除く.
+foreach ( $GLOBALS['wp_filter']['the_content']->callbacks[8] as $entry ) {
+	$callback = $entry['function'];
+	if ( is_array( $callback ) && $callback[0] instanceof Post_Content_Filter && $callback !== $registered_content_callback ) {
+		remove_filter( 'the_content', $callback, 8 );
+	}
+}
 foreach ( $GLOBALS['wp_filter']['init']->callbacks[10] as $entry ) {
 	$callback = $entry['function'];
-	if ( is_array( $callback ) && $callback[0] instanceof Post_Content_Filter && $callback !== $registered_init_callback ) {
-		remove_action( 'init', $callback );
-	}
 	if ( is_array( $callback ) && $callback[0] instanceof Blocks && $callback !== $registered_block_init_callback ) {
 		remove_action( 'init', $callback );
 		remove_filter( 'render_block_rubymaco/content', array( $callback[0], 'render_content_block' ), 10 );
