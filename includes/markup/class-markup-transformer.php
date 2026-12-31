@@ -11,7 +11,6 @@ namespace Foriba\RubyMarkupConverter\Markup;
 
 use Foriba\RubyMarkupConverter\Markup\Rules\Transform_Rule;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 use Foriba\RubyMarkupConverter\Markup\Value\Rule_Type;
 
 if ( ! defined( 'ABSPATH' ) ) {
@@ -65,17 +64,15 @@ final class Markup_Transformer {
 	 * 後のルールは、前のルールが生成した HTML を対象にせず、変換されずに残った部分だけを対象にする。
 	 * 正規表現とキャプチャ構造は検証済みの内部定義を前提とする。
 	 *
-	 * @param string                  $content HTML を含む本文.
-	 * @param Transform_Rule[]        $rules 適用するルール一覧.
-	 * @param Bouten_Style            $bouten_style 傍点スタイル.
-	 * @param Bouten_Rendering_Method $bouten_rendering_method 傍点描画方式.
+	 * @param string           $content HTML を含む本文.
+	 * @param Transform_Rule[] $rules 適用するルール一覧.
+	 * @param Bouten_Style     $bouten_style 傍点スタイル.
 	 * @return string 変換後の本文.
 	 */
 	public function transform(
 		string $content,
 		array $rules,
-		Bouten_Style $bouten_style,
-		Bouten_Rendering_Method $bouten_rendering_method
+		Bouten_Style $bouten_style
 	): string {
 		$rules = $this->filter_rules( $rules );
 		if ( array() === $rules ) {
@@ -85,10 +82,10 @@ final class Markup_Transformer {
 		return $this->transform_html(
 			$content,
 			$rules,
-			function ( bool $is_ruby, string $base_text, string $ruby_text ) use ( $bouten_style, $bouten_rendering_method ): string {
+			function ( bool $is_ruby, string $base_text, string $ruby_text ) use ( $bouten_style ): string {
 				return $is_ruby
 					? $this->renderer->render_ruby( $base_text, $ruby_text )
-					: $this->renderer->render_bouten( $base_text, $bouten_style, $bouten_rendering_method );
+					: $this->renderer->render_bouten( $base_text, $bouten_style );
 			}
 		);
 	}

@@ -7,7 +7,6 @@
 
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 
 $multiple_registry = Markup_Rule_Registry::instance();
@@ -20,7 +19,7 @@ check_same( $multiple_rules, $multiple_registry->transform_rules_for( array_reve
 check_same( $multiple_rules, $multiple_registry->transform_rules_for( array_merge( $multiple_ids, $multiple_ids, array( '', 'unknown' ) ) ), 'duplicate and unknown selections do not add rules' );
 
 $multiple_convert = static function ( $input, $selected_rules ) use ( $multiple_service ) {
-	return $multiple_service->convert_with_rules( $input, $selected_rules, Bouten_Style::dot(), Bouten_Rendering_Method::text_emphasis() );
+	return $multiple_service->convert_with_rules( $input, $selected_rules, Bouten_Style::dot() );
 };
 $multiple_ruby    = '<ruby class="rubymaco-ruby" data-rt="かんじ">漢字<rp>（</rp><rt>かんじ</rt><rp>）</rp></ruby>';
 $multiple_bouten  = '<span class="rubymaco-bouten rubymaco-bouten--text-emphasis rubymaco-bouten--dot">強調</span>';

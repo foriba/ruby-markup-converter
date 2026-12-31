@@ -11,7 +11,6 @@ namespace Foriba\RubyMarkupConverter\Admin;
 
 use Foriba\RubyMarkupConverter\Markup\Markup_Renderer;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 use Foriba\RubyMarkupConverter\Settings\Settings_Service;
@@ -29,13 +28,13 @@ if ( ! defined( 'ABSPATH' ) ) {
  * 文字列は表示側でエスケープする。定義の翻訳キャッシュは取得元に従う。
  *
  * @phpstan-type Page_Data array{
- *     settings:array{apply_mode:string, enabled_rule_ids:string[], bouten_style:string, bouten_rendering_method:string},
+ *     settings:array{apply_mode:string, enabled_rule_ids:string[], bouten_style:string},
  *     definitions:array{
  *         apply_modes:array<int, array{value:string, label:string, description:string, description_items?:string[], description_note?:string}>,
  *         markup_rules:array<int, array{id:string, type:string, titles:string[], description:string, examples:string[]}>,
  *         bouten_styles:array<int, array{value:string, label:string, description:string}>
  *     },
- *     previews:array<string, array<int, list<array{style:string, method:string, html:string}>>>
+ *     previews:array<string, array<int, list<array{style:string, html:string}>>>
  * }
  */
 final class Admin_Settings_Page_Data {
@@ -96,22 +95,17 @@ final class Admin_Settings_Page_Data {
 		foreach ( $definitions['markup_rules'] as $rule ) {
 			$transform_rules = $registry->transform_rules_for( array( $rule['id'] ) );
 			$styles          = 'bouten' === $rule['type'] ? array_column( $definitions['bouten_styles'], 'value' ) : array( $settings['bouten_style'] );
-			$methods         = 'bouten' === $rule['type'] ? Bouten_Rendering_Method::values() : array( $settings['bouten_rendering_method'] );
 			foreach ( $rule['examples'] as $index => $example ) {
 				$sample = $renderer->render_text( $example );
 				foreach ( $styles as $style ) {
-					foreach ( $methods as $method ) {
-						$previews[ $rule['id'] ][ $index ][] = array(
-							'style'  => $style,
-							'method' => $method,
-							'html'   => $converter->convert_with_rules(
-								$sample,
-								$transform_rules,
-								Bouten_Style::from( $style ),
-								Bouten_Rendering_Method::from( $method )
-							),
-						);
-					}
+					$previews[ $rule['id'] ][ $index ][] = array(
+						'style' => $style,
+						'html'  => $converter->convert_with_rules(
+							$sample,
+							$transform_rules,
+							Bouten_Style::from( $style )
+						),
+					);
 				}
 			}
 		}

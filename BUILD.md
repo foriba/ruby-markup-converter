@@ -302,8 +302,8 @@ URLは `/wp-admin/options-general.php?page=rubymaco-settings` です。
 フォームは `admin/settings-page/class-admin-settings-page-view.php` で描画し、WordPress 標準の `options.php` に送信します。
 保存キー・保存値は従来のものを維持しており、保存後は設定画面に戻ります。
 
-PHP で変換例を生成します。傍点の種類や描画方式を変更すると、TypeScript が表示する例を切り替えます。
+PHP で変換例を生成します。傍点の種類を変更すると、CSS が選択に応じた例を表示します。
 記法の有効・無効にかかわらず変換例を確認できます。
 
-基本設定と互換性設定の切り替え、傍点プレビュー、全解除を含む保存と再読み込み、
+傍点プレビュー、全解除を含む保存と再読み込み、
 他の管理画面で専用アセットが読み込まれないことを確認してください。

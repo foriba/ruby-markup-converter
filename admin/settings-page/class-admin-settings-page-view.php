@@ -9,7 +9,6 @@ declare(strict_types=1);
 
 namespace Foriba\RubyMarkupConverter\Admin;
 
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 use Foriba\RubyMarkupConverter\Settings\Option_Keys;
 use Foriba\RubyMarkupConverter\Settings\Settings_Identifiers;
 
@@ -33,13 +32,11 @@ final class Admin_Settings_Page_View {
 		$settings   = $settings_page_data['settings'];
 		$page_title = __( 'Ruby Markup Converter', 'ruby-markup-converter' );
 		// translators: URL of the user guide for the current language.
-		$guide_url         = _x(
+		$guide_url = _x(
 			'https://github.com/foriba/ruby-markup-converter/blob/main/docs/en-US/user-guide.md',
 			'user guide URL',
 			'ruby-markup-converter'
 		);
-		$basic_tab         = __( 'Basic Settings', 'ruby-markup-converter' );
-		$compatibility_tab = __( 'Compatibility Settings', 'ruby-markup-converter' );
 		?>
 		<div class="wrap" id="rubymaco-admin-settings-page">
 			<div class="rubymaco-page-header">
@@ -57,31 +54,10 @@ final class Admin_Settings_Page_View {
 					</a>
 				</div>
 				<p class="rubymaco-page-description"><?php echo esc_html__( 'This plugin converts ruby and bouten markup into a format WordPress can display. Your theme controls the line spacing and layout of the content. If lines with ruby or bouten are too close together, adjust the spacing in your site’s CSS as needed.', 'ruby-markup-converter' ); ?></p>
-				<nav class="nav-tab-wrapper" aria-label="<?php echo esc_attr( $page_title ); ?>">
-					<a
-						class="nav-tab nav-tab-active"
-						href="#rubymaco-basic"
-					>
-						<?php echo esc_html( $basic_tab ); ?>
-					</a>
-					<a
-						class="nav-tab"
-						href="#rubymaco-compatibility"
-					>
-						<?php echo esc_html( $compatibility_tab ); ?>
-					</a>
-				</nav>
 				<form method="post" action="options.php">
 					<?php settings_fields( Settings_Identifiers::OPTION_GROUP ); ?>
-					<section
-						id="rubymaco-basic"
-						class="rubymaco-settings-panel"
-						aria-label="<?php echo esc_attr( $basic_tab ); ?>"
-					>
-						<?php $this->render_conversion_scope( $settings['apply_mode'], $settings_page_data['definitions']['apply_modes'] ); ?>
-						<?php $this->render_markup_rules( $settings_page_data ); ?>
-					</section>
-					<?php $this->render_compatibility( $settings['bouten_rendering_method'] ); ?>
+					<?php $this->render_conversion_scope( $settings['apply_mode'], $settings_page_data['definitions']['apply_modes'] ); ?>
+					<?php $this->render_markup_rules( $settings_page_data ); ?>
 					<?php submit_button(); ?>
 				</form>
 			</div>
@@ -294,8 +270,8 @@ final class Admin_Settings_Page_View {
 	 * @param array $bouten_styles 傍点の種類の選択肢.
 	 * @phpstan-param array<int, array{value:string, label:string, description:string}> $bouten_styles
 	 * @phpstan-param array{id:string, type:string, titles:string[], description:string, examples:string[]} $rule
-	 * @phpstan-param array<int, list<array{style:string, method:string, html:string}>> $previews
-	 * @phpstan-param array{enabled_rule_ids:string[], bouten_style:string, bouten_rendering_method:string, ...} $settings
+	 * @phpstan-param array<int, list<array{style:string, html:string}>> $previews
+	 * @phpstan-param array{enabled_rule_ids:string[], bouten_style:string, ...} $settings
 	 */
 	private function render_markup_rule( array $rule, array $previews, array $settings, array $bouten_styles ): void {
 		$enabled   = in_array( $rule['id'], $settings['enabled_rule_ids'], true );
@@ -325,7 +301,7 @@ final class Admin_Settings_Page_View {
 					<span><?php echo esc_html__( 'Output Result', 'ruby-markup-converter' ); ?></span>
 				</div>
 				<?php foreach ( $rule['examples'] as $index => $example ) : ?>
-					<?php $this->render_rule_example( $example, $previews[ $index ], 'bouten' === $rule['type'], $settings ); ?>
+					<?php $this->render_rule_example( $example, $previews[ $index ], 'bouten' === $rule['type'] ); ?>
 				<?php endforeach; ?>
 			</div>
 		</div>
@@ -336,13 +312,11 @@ final class Admin_Settings_Page_View {
 	 * 例文1件の記法例と出力結果を描画する。
 	 *
 	 * @param string $example 変換前の例文.
-	 * @param array  $variants 描画方式ごとの変換結果.
+	 * @param array  $variants 傍点の記号ごとの変換結果.
 	 * @param bool   $is_bouten 傍点の例文かどうか.
-	 * @param array  $settings 選択されている設定.
-	 * @phpstan-param list<array{style:string, method:string, html:string}> $variants
-	 * @phpstan-param array{bouten_style:string, bouten_rendering_method:string, ...} $settings
+	 * @phpstan-param list<array{style:string, html:string}> $variants
 	 */
-	private function render_rule_example( string $example, array $variants, bool $is_bouten, array $settings ): void {
+	private function render_rule_example( string $example, array $variants, bool $is_bouten ): void {
 		$preview_tags = array(
 			'ruby' => array(
 				'class'   => true,
@@ -366,15 +340,7 @@ final class Admin_Settings_Page_View {
 				</span>
 				<?php if ( $is_bouten ) : ?>
 					<?php foreach ( $variants as $variant ) : ?>
-						<?php
-						$selected = $settings['bouten_style'] === $variant['style']
-							&& $settings['bouten_rendering_method'] === $variant['method'];
-						?>
-						<span
-							data-bouten-style="<?php echo esc_attr( $variant['style'] ); ?>"
-							data-bouten-method="<?php echo esc_attr( $variant['method'] ); ?>"
-							<?php echo $selected ? '' : 'hidden'; ?>
-						>
+						<span data-bouten-style="<?php echo esc_attr( $variant['style'] ); ?>">
 							<?php echo wp_kses( $variant['html'], $preview_tags ); ?>
 						</span>
 					<?php endforeach; ?>
@@ -383,49 +349,6 @@ final class Admin_Settings_Page_View {
 				<?php endif; ?>
 			</div>
 		</div>
-		<?php
-	}
-
-	/**
-	 * 傍点の互換描画設定を描画する。
-	 *
-	 * @param string $rendering_method 現在の描画方式.
-	 */
-	private function render_compatibility( string $rendering_method ): void {
-		?>
-		<section
-			id="rubymaco-compatibility"
-			class="rubymaco-section rubymaco-settings-panel"
-			aria-labelledby="rubymaco-rendering"
-		>
-			<h2 id="rubymaco-rendering">
-				<?php echo esc_html__( 'Bouten Rendering Method', 'ruby-markup-converter' ); ?>
-			</h2>
-			<?php // チェックを外した場合も標準の描画方式を送信する. ?>
-			<input
-				type="hidden"
-				name="<?php echo esc_attr( Option_Keys::BOUTEN_RENDERING_METHOD ); ?>"
-				value="<?php echo esc_attr( Bouten_Rendering_Method::TEXT_EMPHASIS ); ?>"
-			>
-			<div class="rubymaco-choice">
-				<input
-					id="rubymaco-custom-rendering"
-					aria-describedby="rubymaco-custom-rendering-description"
-					type="checkbox"
-					name="<?php echo esc_attr( Option_Keys::BOUTEN_RENDERING_METHOD ); ?>"
-					value="<?php echo esc_attr( Bouten_Rendering_Method::CUSTOM ); ?>"
-					data-bouten-custom
-					data-default-method="<?php echo esc_attr( Bouten_Rendering_Method::TEXT_EMPHASIS ); ?>"
-					<?php checked( $rendering_method, Bouten_Rendering_Method::CUSTOM ); ?>
-				>
-				<div>
-					<label class="rubymaco-choice-title" for="rubymaco-custom-rendering"><?php echo esc_html__( 'Use custom rendering (deprecated)', 'ruby-markup-converter' ); ?></label>
-					<p class="description" id="rubymaco-custom-rendering-description">
-						<?php echo esc_html__( 'Render bouten using a custom method. Normally, leave this disabled. This method may be removed in a future version.', 'ruby-markup-converter' ); ?>
-					</p>
-				</div>
-			</div>
-		</section>
 		<?php
 	}
 }

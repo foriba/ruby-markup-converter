@@ -91,7 +91,7 @@ function test_expected_uninstall_deletions( array $site_ids ) {
 		'metadata' => array(),
 	);
 	foreach ( $site_ids as $site_id ) {
-		foreach ( Option_Keys::values() as $key ) {
+		foreach ( array( 'rubymaco_enabled_markup_rules', 'rubymaco_bouten_style', 'rubymaco_apply_mode', 'rubymaco_bouten_renderer' ) as $key ) {
 			$expected['options'][] = array( $site_id, $key );
 		}
 		$expected['meta'][]     = array( $site_id, Post_Conversion_Scope_Resolver::META_KEY );

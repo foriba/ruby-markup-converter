@@ -9,7 +9,6 @@ use Foriba\RubyMarkupConverter\Settings\Settings_Identifiers;
 
 use Foriba\RubyMarkupConverter\Markup\Value\Conversion_Mode;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 use Foriba\RubyMarkupConverter\Markup\Value\Rule_Type;
 use Foriba\RubyMarkupConverter\Settings\Option_Keys;
 use Foriba\RubyMarkupConverter\Markup\Rules\Transform_Rule;
@@ -81,7 +80,6 @@ check_same( false, $disabled_rule->is_enabled_by_default(), 'disabled default st
 check_same( 'rubymaco_enabled_markup_rules', Option_Keys::ENABLED_MARKUP_RULES, 'enabled rules storage key' );
 check_same( 'rubymaco_bouten_style', Option_Keys::BOUTEN_STYLE, 'bouten style storage key' );
 check_same( 'rubymaco_apply_mode', Option_Keys::CONVERSION_MODE, 'apply mode storage key' );
-check_same( 'rubymaco_bouten_renderer', Option_Keys::BOUTEN_RENDERING_METHOD, 'rendering method storage key' );
 check_same(
 	array( 'rubymaco_enabled_markup_rules', 'rubymaco_bouten_style', 'rubymaco_apply_mode', 'rubymaco_bouten_renderer' ),
 	Option_Keys::values(),
@@ -89,10 +87,9 @@ check_same(
 );
 
 foreach ( array(
-	Conversion_Mode::class         => array( 'shortcode', 'all' ),
-	Bouten_Style::class            => array( 'dot', 'sesame' ),
-	Bouten_Rendering_Method::class => array( 'text_emphasis', 'custom' ),
-	Rule_Type::class               => array( 'ruby', 'bouten' ),
+	Conversion_Mode::class => array( 'shortcode', 'all' ),
+	Bouten_Style::class    => array( 'dot', 'sesame' ),
+	Rule_Type::class       => array( 'ruby', 'bouten' ),
 ) as $class => $values ) {
 	check_same( $values, $class::values(), $class . ' values' );
 	foreach ( $values as $i => $value ) {

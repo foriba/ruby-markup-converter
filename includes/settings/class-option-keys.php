@@ -41,9 +41,10 @@ final class Option_Keys {
 	public const CONVERSION_MODE = 'rubymaco_apply_mode';
 
 	/**
-	 * 傍点描画方式の保存キー。
+	 * アンインストール時に削除する旧傍点描画方式の保存キー。
 	 *
-	 * 互換性維持のため、option 名 'rubymaco_bouten_renderer' は変更不可。
+	 * 独自描画の廃止後は設定に使用しない。v1.x で保存された値を
+	 * アンインストール時に削除できるよう、定数と values() の項目は残す。
 	 */
 	public const BOUTEN_RENDERING_METHOD = 'rubymaco_bouten_renderer';
 
@@ -53,7 +54,7 @@ final class Option_Keys {
 	private function __construct() {}
 
 	/**
-	 * アンインストール時などに使用する保存キー一覧を返す。
+	 * アンインストール時に削除する保存キー一覧を返す。
 	 *
 	 * @return string[] 保存キーの一覧.
 	 */

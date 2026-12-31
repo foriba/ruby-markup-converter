@@ -12,7 +12,6 @@ use Foriba\RubyMarkupConverter\Settings\Settings_Service;
 
 use Foriba\RubyMarkupConverter\Resolver\Conversion_Mode_Resolver;
 use Foriba\RubyMarkupConverter\Resolver\Bouten_Style_Resolver;
-use Foriba\RubyMarkupConverter\Resolver\Bouten_Rendering_Method_Resolver;
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 
 $registered_content_filters = array_values(
@@ -29,12 +28,10 @@ $service = Markup_Conversion_Service::create_default();
 $ruby    = '<ruby class="rubymaco-ruby" data-rt="かんじ">漢字<rp>（</rp><rt>かんじ</rt><rp>）</rp></ruby>';
 
 check_same( 'rubymaco_bouten_style', Option_Keys::BOUTEN_STYLE, 'style key' );
-check_same( 'rubymaco_bouten_renderer', Option_Keys::BOUTEN_RENDERING_METHOD, 'method key' );
 check_same( 'rubymaco_apply_mode', Option_Keys::CONVERSION_MODE, 'apply mode key' );
 foreach ( array(
 	array( Option_Keys::CONVERSION_MODE, new Conversion_Mode_Resolver(), array( 'shortcode', 'all' ), 'shortcode' ),
 	array( Option_Keys::BOUTEN_STYLE, new Bouten_Style_Resolver(), array( 'dot', 'sesame' ), 'dot' ),
-	array( Option_Keys::BOUTEN_RENDERING_METHOD, new Bouten_Rendering_Method_Resolver(), array( 'text_emphasis', 'custom' ), 'text_emphasis' ),
 ) as [$key, $resolver, $valid, $default] ) {
 	$GLOBALS['test_options'] = array();
 	check_same( $default, $resolver->get()->get_value(), 'missing option' );

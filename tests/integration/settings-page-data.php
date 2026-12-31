@@ -25,9 +25,10 @@ try {
 		check_same( count( $defined_rule['examples'] ), count( $examples ), 'each example has a preview' );
 		foreach ( $examples as $variants ) {
 			if ( 'bouten' === $defined_rule['type'] ) {
-				check_same( array( 'dot', 'dot', 'sesame', 'sesame' ), array_column( $variants, 'style' ), 'bouten style variants' );
-				check_same( array( 'text_emphasis', 'custom', 'text_emphasis', 'custom' ), array_column( $variants, 'method' ), 'bouten method variants' );
-				check_same( true, false !== strpos( $variants[3]['html'], 'rubymaco-bouten__char' ), 'custom bouten preview uses per-character output' );
+				check_same( array( 'dot', 'sesame' ), array_column( $variants, 'style' ), 'bouten style variants' );
+				foreach ( $variants as $variant ) {
+					check_same( true, false !== strpos( $variant['html'], 'rubymaco-bouten--text-emphasis rubymaco-bouten--' . $variant['style'] ), 'standard bouten preview uses the selected mark style' );
+				}
 			} else {
 				check_same( 1, count( $variants ), 'ruby needs only one preview' );
 				check_same( true, false !== strpos( $variants[0]['html'], '<ruby ' ), 'ruby preview includes annotation markup' );
@@ -48,6 +49,18 @@ try {
 	check_same( $unconverted, $conversion->strip( $unconverted ), 'all disabled leaves excerpt markup unchanged' );
 	check_same( $page_data['definitions'], $page_changed['definitions'], 'definitions do not include selection state' );
 	check_same( $page_data['previews'], $page_changed['previews'], 'disabled rules still have previews' );
+	$GLOBALS['test_options'] = array(
+		'rubymaco_bouten_renderer' => 'custom',
+		Option_Keys::BOUTEN_STYLE  => 'sesame',
+	);
+	check_same(
+		'<span class="rubymaco-bouten rubymaco-bouten--text-emphasis rubymaco-bouten--sesame">A&amp;amp;B</span>',
+		$conversion->convert( '《《A&amp;amp;B》》' ),
+		'legacy custom option uses standard rendering and preserves a literal entity'
+	);
+	$legacy_page = $page_data_provider->get();
+	check_same( $page_data['previews']['bouten_double_bracket'], $legacy_page['previews']['bouten_double_bracket'], 'legacy custom option uses standard previews' );
+	check_same( 'custom', $GLOBALS['test_options']['rubymaco_bouten_renderer'], 'legacy option is retained until uninstall' );
 	check_same( $page_hooks_before, array_keys( $GLOBALS['wp_filter'] ), 'page provider registers no hooks' );
 } finally {
 	$GLOBALS['test_options'] = $page_options_before;

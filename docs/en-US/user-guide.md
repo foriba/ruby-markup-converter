@@ -86,7 +86,7 @@ This is 《《important》》.
 
 The text enclosed by the bouten notation is displayed with emphasis marks according to the bouten settings selected in the plugin.
 
-The bouten style and rendering method can be configured from the Ruby Markup Converter settings screen.
+The bouten style can be configured from the Ruby Markup Converter settings screen.
 
 ---
 
@@ -382,9 +382,7 @@ Enable or disable bouten conversion and choose the bouten style used for emphasi
 
 ### 9.4 Bouten Rendering Method
 
-Choose how bouten is rendered in the published content.
-
-The available rendering methods allow Ruby Markup Converter to generate emphasis appropriate for the selected configuration.
+Published content displays bouten using CSS `text-emphasis`. Sites that used custom rendering switch to this method automatically.
 
 After changing any settings, save the settings before checking the result on a post or page.
 

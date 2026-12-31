@@ -38,16 +38,15 @@ try {
 	$GLOBALS['test_options'] = array();
 	$settings_options_integration->register_settings();
 	$settings_options_names = array_keys( $GLOBALS['test_registered_settings'] );
-	$settings_options_keys  = Option_Keys::values();
+	$settings_options_keys  = array( Option_Keys::CONVERSION_MODE, Option_Keys::ENABLED_MARKUP_RULES, Option_Keys::BOUTEN_STYLE );
 	sort( $settings_options_names );
 	sort( $settings_options_keys );
-	\check_same( $settings_options_keys, $settings_options_names, 'All options registered' );
+	\check_same( $settings_options_keys, $settings_options_names, 'Only active options are registered' );
 	\check_same( array(), $GLOBALS['test_options'], 'Registration does not write options' );
 
 	$settings_options_cases = array(
-		Option_Keys::CONVERSION_MODE         => array( 'string', 'shortcode', array( 'shortcode', 'all' ), 'all' ),
-		Option_Keys::BOUTEN_STYLE            => array( 'string', 'dot', array( 'dot', 'sesame' ), 'sesame' ),
-		Option_Keys::BOUTEN_RENDERING_METHOD => array( 'string', 'text_emphasis', array( 'text_emphasis', 'custom' ), 'custom' ),
+		Option_Keys::CONVERSION_MODE => array( 'string', 'shortcode', array( 'shortcode', 'all' ), 'all' ),
+		Option_Keys::BOUTEN_STYLE    => array( 'string', 'dot', array( 'dot', 'sesame' ), 'sesame' ),
 	);
 	foreach ( $settings_options_cases as $option => list( $expected_type, $default, $valid, $stored ) ) {
 		$args = $GLOBALS['test_registered_settings'][ $option ];
