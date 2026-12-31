@@ -6,6 +6,7 @@
  */
 
 use Foriba\RubyMarkupConverter\Admin\Admin_Settings_Page_Data;
+use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 use Foriba\RubyMarkupConverter\Settings\Settings_Service;
 use Foriba\RubyMarkupConverter\Settings\Settings_Definitions;
 use Foriba\RubyMarkupConverter\Settings\Option_Keys;
@@ -41,6 +42,10 @@ try {
 	$page_changed            = $page_data_provider->get();
 	check_same( 'all', $page_changed['settings']['apply_mode'], 'page does not cache settings' );
 	check_same( array(), $page_changed['settings']['enabled_rule_ids'], 'all disabled preserved' );
+	$unconverted = '<p>｜漢字《かんじ》と《《強調》》</p>';
+	$conversion  = Markup_Conversion_Service::create_default();
+	check_same( $unconverted, $conversion->convert( $unconverted ), 'all disabled leaves content unchanged' );
+	check_same( $unconverted, $conversion->strip( $unconverted ), 'all disabled leaves excerpt markup unchanged' );
 	check_same( $page_data['definitions'], $page_changed['definitions'], 'definitions do not include selection state' );
 	check_same( $page_data['previews'], $page_changed['previews'], 'disabled rules still have previews' );
 	check_same( $page_hooks_before, array_keys( $GLOBALS['wp_filter'] ), 'page provider registers no hooks' );

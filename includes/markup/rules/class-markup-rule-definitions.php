@@ -52,60 +52,47 @@ final class Markup_Rule_Definitions {
 		return array(
 			new Markup_Rule(
 				'ruby_double_angle',
+				Rule_Type::ruby(),
 				true,
 				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/[|｜]([^<>|｜《》]+?)《([^<>《》]+?)》/u'
-					),
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/' . self::IMPLICIT_BASE_TEXT . '《([^<>《》]+?)》/u'
-					),
+					'/[|｜]([^<>|｜《》]+?)《([^<>《》]+?)》/u',
+					'/' . self::IMPLICIT_BASE_TEXT . '《([^<>《》]+?)》/u',
 				)
 			),
 
 			new Markup_Rule(
 				'ruby_parenthesis',
+				Rule_Type::ruby(),
 				false,
 				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/' . self::IMPLICIT_BASE_TEXT . '\(([ぁ-ゖァ-ヺー・]+)\)/u'
-					),
+					'/' . self::IMPLICIT_BASE_TEXT . '\(([ぁ-ゖァ-ヺー・]+)\)/u',
 				)
 			),
 
 			new Markup_Rule(
 				'ruby_rb',
+				Rule_Type::ruby(),
 				false,
 				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/\[\[rb:([^>\[\]]+?)\s*>\s*([^\[\]]+?)\]\]/u'
-					),
+					'/\[\[rb:([^>\[\]]+?)\s*>\s*([^\[\]]+?)\]\]/u',
 				)
 			),
 
 			new Markup_Rule(
 				'ruby_double_underscore',
+				Rule_Type::ruby(),
 				false,
 				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/#(.+?)__(.+?)__#/u'
-					),
+					'/#(.+?)__(.+?)__#/u',
 				)
 			),
 
 			new Markup_Rule(
 				'ruby_mediawiki',
+				Rule_Type::ruby(),
 				false,
 				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/\{\{ruby\|(.+?)\|(.+?)\}\}/u'
-					),
+					'/\{\{ruby\|(.+?)\|(.+?)\}\}/u',
 				)
 			),
 		);
@@ -120,12 +107,10 @@ final class Markup_Rule_Definitions {
 		return array(
 			new Markup_Rule(
 				'bouten_double_bracket',
+				Rule_Type::bouten(),
 				true,
 				array(
-					new Transform_Rule(
-						Rule_Type::bouten(),
-						'/《《([^<>]+?)》》/u'
-					),
+					'/《《([^<>]+?)》》/u',
 				)
 			),
 		);
