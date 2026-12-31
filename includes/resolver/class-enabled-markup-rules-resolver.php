@@ -71,6 +71,7 @@ final class Enabled_Markup_Rules_Resolver {
 	 * @return string[] 有効な記法 ID 一覧.
 	 */
 	public function normalize( array $ids ): array {
-		return array_values( array_intersect( $this->registry->ids(), array_filter( $ids, 'is_string' ) ) );
+		$string_ids = array_filter( $ids, 'is_string' );
+		return array_values( array_intersect( $this->registry->ids(), $string_ids ) );
 	}
 }
