@@ -9,13 +9,12 @@ use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Markup_Renderer;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 $service  = Markup_Conversion_Service::create_default();
 $registry = Markup_Rule_Registry::instance();
 $rules    = $registry->transform_rules_for( $registry->ids() );
 $ruby     = '<ruby class="rubymaco-ruby" data-rt="かんじ">漢字<rp>（</rp><rt>かんじ</rt><rp>）</rp></ruby>';
 $convert  = static function ( $input ) use ( $service, $rules ) {
-	return $service->convert_with_rules( $input, $rules, Bouten_Style::dot(), Bouten_Rendering_Method::text_emphasis() );
+	return $service->convert_with_rules( $input, $rules, Bouten_Style::dot() );
 };
 foreach ( array( '漢字《かんじ》', '｜漢字《かんじ》', '|漢字《かんじ》', '漢字(かんじ)', '[[rb:漢字 > かんじ]]', '#漢字__かんじ__#', '{{ruby|漢字|かんじ}}' ) as $input ) {
 	check_same( $ruby, $convert( $input ), 'ruby syntax: ' . $input );
@@ -64,25 +63,20 @@ check_same( '&amp;lt; ' . $ruby, $convert( '&amp;lt; 漢字《かんじ》' ), '
 $renderer = new Markup_Renderer();
 check_same( '&amp;lt;&lt;&amp;', $renderer->render_text( '&lt;<&' ), 'plain escaping' );
 foreach ( array( 'dot', 'sesame' ) as $style ) {
-	foreach ( array( 'text_emphasis', 'custom' ) as $method ) {
-		$sv   = Bouten_Style::from( $style );
-		$mv   = Bouten_Rendering_Method::from( $method );
-		$body = 'custom' === $method ? '<span class="rubymaco-bouten__char">A</span><span class="rubymaco-bouten__char">&amp;</span>' : 'A&amp;';
-		$css  = 'custom' === $method ? 'custom' : 'text-emphasis';
-		check_same( '<span class="rubymaco-bouten rubymaco-bouten--' . $css . ' rubymaco-bouten--' . $style . '">' . $body . '</span>', $renderer->render_bouten( 'A&', $sv, $mv ), 'renderer HTML' );
-		foreach ( array(
-			'A&amp;B'           => 'A&B',
-			'A&amp;amp;B'       => 'A&amp;B',
-			'&lt;img src=x&gt;' => '《《<img src=x>》》',
-			'𠮷'                 => '𠮷',
-		) as $input => $visible ) {
-			$html = $service->convert_with_rules( '《《' . $input . '》》', $rules, $sv, $mv );
-			check_same( $visible, html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 'visible text' );
-			check_same( false, strpos( $html, '<img' ), 'no injected tag' );
-		}
+	$sv = Bouten_Style::from( $style );
+	check_same( '<span class="rubymaco-bouten rubymaco-bouten--text-emphasis rubymaco-bouten--' . $style . '">A&amp;</span>', $renderer->render_bouten( 'A&', $sv ), 'renderer HTML' );
+	foreach ( array(
+		'A&amp;B'           => 'A&B',
+		'A&amp;amp;B'       => 'A&amp;B',
+		'&lt;img src=x&gt;' => '《《<img src=x>》》',
+		'𠮷'                 => '𠮷',
+	) as $input => $visible ) {
+		$html = $service->convert_with_rules( '《《' . $input . '》》', $rules, $sv );
+		check_same( $visible, html_entity_decode( wp_strip_all_tags( $html ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ), 'visible text' );
+		check_same( false, strpos( $html, '<img' ), 'no injected tag' );
 	}
 }
-check_same( '漢字《かんじ》', $service->convert_with_rules( '漢字《かんじ》', array(), Bouten_Style::dot(), Bouten_Rendering_Method::custom() ), 'empty rules' );
+check_same( '漢字《かんじ》', $service->convert_with_rules( '漢字《かんじ》', array(), Bouten_Style::dot() ), 'empty rules' );
 // wp_kses() を通さなくても、同じ許可リストで検査した結果と変わらない HTML を生成する.
 $kses_allowed = array(
 	'ruby' => array(
@@ -99,10 +93,8 @@ foreach ( $kses_inputs as $kses_index => $kses_base ) {
 	foreach ( $kses_inputs as $kses_annotation ) {
 		$kses_outputs[] = $renderer->render_ruby( $kses_base, $kses_annotation );
 	}
-	foreach ( Bouten_Rendering_Method::cases() as $kses_method ) {
-		foreach ( Bouten_Style::cases() as $kses_style ) {
-			$kses_outputs[] = $renderer->render_bouten( $kses_base, $kses_style, $kses_method );
-		}
+	foreach ( Bouten_Style::cases() as $kses_style ) {
+		$kses_outputs[] = $renderer->render_bouten( $kses_base, $kses_style );
 	}
 	foreach ( $kses_outputs as $kses_html ) {
 		// wp_kses() は属性値の &#039; を &apos; と書くだけで、意味は同じ.

@@ -90,7 +90,7 @@ For detailed instructions, examples, configuration options, and troubleshooting,
 
 = Can I choose which markup styles to convert? =
 
-Yes. You can enable or disable each supported ruby and bouten markup rule individually in the plugin settings. You can also choose the bouten style and rendering method.
+Yes. You can enable or disable each supported ruby and bouten markup rule individually in the plugin settings. You can also choose the bouten style.
 
 = Can I exclude a specific post from conversion? =
 

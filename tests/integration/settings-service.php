@@ -13,32 +13,28 @@ try {
 	$GLOBALS['test_options'] = array();
 	$settings_service        = Settings_Service::create_default();
 	$settings_defaults       = array(
-		'apply_mode'              => 'shortcode',
-		'enabled_rule_ids'        => array( 'ruby_double_angle', 'bouten_double_bracket' ),
-		'bouten_style'            => 'dot',
-		'bouten_rendering_method' => 'text_emphasis',
+		'apply_mode'       => 'shortcode',
+		'enabled_rule_ids' => array( 'ruby_double_angle', 'bouten_double_bracket' ),
+		'bouten_style'     => 'dot',
 	);
 	check_same( $settings_defaults, $settings_service->get(), 'settings defaults and response shape' );
 	check_same( array(), $GLOBALS['test_options'], 'reading defaults does not save them' );
 
 	$GLOBALS['test_options'] = array(
-		Option_Keys::CONVERSION_MODE         => 'all',
-		Option_Keys::ENABLED_MARKUP_RULES    => array( 'ruby_rb' ),
-		Option_Keys::BOUTEN_STYLE            => 'sesame',
-		Option_Keys::BOUTEN_RENDERING_METHOD => 'custom',
+		Option_Keys::CONVERSION_MODE      => 'all',
+		Option_Keys::ENABLED_MARKUP_RULES => array( 'ruby_rb' ),
+		Option_Keys::BOUTEN_STYLE         => 'sesame',
 	);
 	$settings_expected       = array(
-		'apply_mode'              => 'all',
-		'enabled_rule_ids'        => array( 'ruby_rb' ),
-		'bouten_style'            => 'sesame',
-		'bouten_rendering_method' => 'custom',
+		'apply_mode'       => 'all',
+		'enabled_rule_ids' => array( 'ruby_rb' ),
+		'bouten_style'     => 'sesame',
 	);
 	check_same( $settings_expected, $settings_service->get(), 'same service reads changed saved values' );
 	foreach ( array( null, false, 1, '', 'unknown', array(), new stdClass() ) as $invalid_setting ) {
 		$GLOBALS['test_options'] = array(
-			Option_Keys::CONVERSION_MODE         => $invalid_setting,
-			Option_Keys::BOUTEN_STYLE            => $invalid_setting,
-			Option_Keys::BOUTEN_RENDERING_METHOD => $invalid_setting,
+			Option_Keys::CONVERSION_MODE => $invalid_setting,
+			Option_Keys::BOUTEN_STYLE    => $invalid_setting,
 		);
 		check_same( $settings_defaults, $settings_service->get(), 'invalid scalar settings fall back' );
 	}

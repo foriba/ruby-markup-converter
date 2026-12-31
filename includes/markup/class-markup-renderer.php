@@ -10,7 +10,6 @@ declare(strict_types=1);
 namespace Foriba\RubyMarkupConverter\Markup;
 
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -55,38 +54,17 @@ final class Markup_Renderer {
 	}
 
 	/**
-	 * 傍点用 HTML を生成する。
+	 * 標準の傍点描画用 HTML を生成する。
 	 *
-	 * スタイル・描画方式は検証済みの値オブジェクトとして受け取る。
-	 * custom 方式は Unicode コードポイント単位で分割する。書記素単位ではない。
-	 *
-	 * @param string                  $text                    未エスケープの対象文字列.
-	 * @param Bouten_Style            $bouten_style            傍点スタイル.
-	 * @param Bouten_Rendering_Method $bouten_rendering_method 傍点描画方式.
-	 * @return string 傍点 HTML。
+	 * @param string       $text 未エスケープの対象文字列.
+	 * @param Bouten_Style $bouten_style 傍点の記号.
+	 * @return string 傍点 HTML.
 	 */
-	public function render_bouten(
-		string $text,
-		Bouten_Style $bouten_style,
-		Bouten_Rendering_Method $bouten_rendering_method
-	): string {
-		$is_custom = $bouten_rendering_method->equals( Bouten_Rendering_Method::custom() );
-		$body      = '';
-
-		if ( $is_custom ) {
-			foreach ( $this->split_chars( $text ) as $char ) {
-				$body .= '<span class="rubymaco-bouten__char">' . $this->escape_text( $char ) . '</span>';
-			}
-		} else {
-			$body = $this->escape_text( $text );
-		}
-
-		$method = $is_custom ? 'custom' : 'text-emphasis';
-
+	public function render_bouten( string $text, Bouten_Style $bouten_style ): string {
 		return // 傍点 HTML.
-			'<span class="rubymaco-bouten rubymaco-bouten--' . $method .
-			' rubymaco-bouten--' . esc_attr( $bouten_style->get_value() ) . '">' .
-				$body .
+			'<span class="rubymaco-bouten rubymaco-bouten--text-emphasis rubymaco-bouten--' .
+			esc_attr( $bouten_style->get_value() ) . '">' .
+				$this->escape_text( $text ) .
 			'</span>';
 	}
 
@@ -108,19 +86,5 @@ final class Markup_Renderer {
 	 */
 	private function preserve_references( string $text ): string {
 		return str_replace( array( "\0", '&' ), array( '', '&amp;' ), $text );
-	}
-
-	/**
-	 * Unicode コードポイント単位で分割する。
-	 *
-	 * 分割に失敗した場合は元の文字列を一要素として返す。
-	 *
-	 * @param string $text 対象文字列.
-	 * @return string[] 分割した文字列一覧。
-	 */
-	private function split_chars( string $text ): array {
-		$chars = preg_split( '//u', $text, -1, PREG_SPLIT_NO_EMPTY );
-
-		return false === $chars ? array( $text ) : $chars;
 	}
 }

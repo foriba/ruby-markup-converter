@@ -2,8 +2,7 @@
 
 ## 設定画面の確認
 
-`npm run build:admin` の後、設定画面で基本設定と互換性設定を切り替え、
-傍点の種類と描画方式を変更すると変換例に即座に反映されることを確認します。
+`npm run build:admin` の後、設定画面で傍点の種類を変更すると変換例に即座に反映されることを確認します。
 すべての記法をオフにして保存し、設定画面に戻った後もオフのままであること、
 互換描画のチェックを外して標準描画に戻せることを確認します。
 
@@ -42,7 +41,7 @@ PHP の警告もテスト失敗として扱います。テストは CLI 専用�
 - `integration/bootstrap.php`: 起動時のフック・ショートコード登録、優先度、引数数、再起動時の重複。
 
 - `unit/values.php`: 値クラスの候補、変換、不正値、共有インスタンス。
-- `integration/conversion.php`: 全記法、HTML 保護、文字参照、両描画方式、再変換の抑止。
+- `integration/conversion.php`: 全記法、HTML 保護、文字参照、標準描画、再変換の抑止。
 - `integration/multiple-rules.php`: 複数記法の適用順序、重なり、生成済み要素の保護、テキスト境界。
 - `integration/settings.php`: 保存形式、初期値、全解除、不正値、各呼び出し元とプレビュー。
 - `bootstrap.php`: WordPress の部分読み込みとテスト用の外部依存。
@@ -59,18 +58,17 @@ PHP の警告もテスト失敗として扱います。テストは CLI 専用�
 
 | 対象 | 名前・値 | 定義箇所 | 保存開始 |
 |---|---|---|---|
-| option 名 | `rubymaco_enabled_markup_rules`・`rubymaco_bouten_style`・`rubymaco_apply_mode`・`rubymaco_bouten_renderer` | `Option_Keys` | v1.0.0 |
+| option 名 | `rubymaco_enabled_markup_rules`・`rubymaco_bouten_style`・`rubymaco_apply_mode` | `Option_Keys` | v1.0.0 |
 | 変換モードの保存値 | `all`（`ALL`）・`shortcode`（`SELECTED`） | `Conversion_Mode` | v1.0.0 |
 | 傍点スタイルの保存値 | `dot`・`sesame` | `Bouten_Style` | v1.0.0 |
-| 傍点描画方式の保存値 | `text_emphasis`・`custom` | `Bouten_Rendering_Method` | v1.0.0 |
+| アンインストール時のみ削除する旧 option | `rubymaco_bouten_renderer` | `Option_Keys::BOUTEN_RENDERING_METHOD` | v1.0.0 |
 | 記法 ID | `ruby_double_angle`・`ruby_parenthesis`・`ruby_rb`・`ruby_double_underscore`・`ruby_mediawiki`・`bouten_double_bracket` | `Markup_Rule_Registry` | v1.0.0 |
 | ショートコード名 | `rubymaco` | `Shortcode` | v1.0.0 |
 | ブロック名と保存 HTML | `rubymaco/content` | `Blocks`・`editor/src/content` | v1.1.0 |
 | 投稿メタ・タームメタのキー | `_rubymaco_conversion_scope` | `Post_Conversion_Scope_Resolver`・`Category_Conversion_Scope_Settings` | v1.3.0 |
 | 変換範囲の保存値 | `full_content`（投稿・カテゴリ）・`none`（投稿）。継承・未指定は保存しない | 同上 | v1.3.0 |
 
-`rubymaco_apply_mode` と `rubymaco_bouten_renderer` は旧称の option 名のまま使い、
-定数名（`Option_Keys::CONVERSION_MODE`・`Option_Keys::BOUTEN_RENDERING_METHOD`）だけを現在の名前にしています。
+`Option_Keys::CONVERSION_MODE` の保存名は従来どおり `rubymaco_apply_mode` です。
 
 ## 安全性と対象範囲
 

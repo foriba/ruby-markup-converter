@@ -14,10 +14,8 @@ use Foriba\RubyMarkupConverter\Markup\Markup_Transformer;
 use Foriba\RubyMarkupConverter\Markup\Markup_Renderer;
 use Foriba\RubyMarkupConverter\Markup\Rules\Transform_Rule;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
-use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Rendering_Method;
 use Foriba\RubyMarkupConverter\Resolver\Enabled_Markup_Rules_Resolver;
 use Foriba\RubyMarkupConverter\Resolver\Bouten_Style_Resolver;
-use Foriba\RubyMarkupConverter\Resolver\Bouten_Rendering_Method_Resolver;
 
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
@@ -59,33 +57,23 @@ final class Markup_Conversion_Service {
 	private Bouten_Style_Resolver $bouten_style_resolver;
 
 	/**
-	 * 描画方式設定の取得元。
-	 *
-	 * @var Bouten_Rendering_Method_Resolver
-	 */
-	private Bouten_Rendering_Method_Resolver $bouten_rendering_method_resolver;
-
-	/**
 	 * 変換に必要な依存オブジェクトを受け取る。
 	 *
-	 * @param Markup_Rule_Registry             $markup_rule_registry             ルールの取得元.
-	 * @param Markup_Transformer               $markup_transformer               変換本体.
-	 * @param Enabled_Markup_Rules_Resolver    $enabled_markup_rules_resolver    有効な記法の取得元.
-	 * @param Bouten_Style_Resolver            $bouten_style_resolver            スタイル設定の取得元.
-	 * @param Bouten_Rendering_Method_Resolver $bouten_rendering_method_resolver 描画方式設定の取得元.
+	 * @param Markup_Rule_Registry          $markup_rule_registry             ルールの取得元.
+	 * @param Markup_Transformer            $markup_transformer               変換本体.
+	 * @param Enabled_Markup_Rules_Resolver $enabled_markup_rules_resolver    有効な記法の取得元.
+	 * @param Bouten_Style_Resolver         $bouten_style_resolver            スタイル設定の取得元.
 	 */
 	public function __construct(
 		Markup_Rule_Registry $markup_rule_registry,
 		Markup_Transformer $markup_transformer,
 		Enabled_Markup_Rules_Resolver $enabled_markup_rules_resolver,
-		Bouten_Style_Resolver $bouten_style_resolver,
-		Bouten_Rendering_Method_Resolver $bouten_rendering_method_resolver
+		Bouten_Style_Resolver $bouten_style_resolver
 	) {
-		$this->markup_rule_registry             = $markup_rule_registry;
-		$this->markup_transformer               = $markup_transformer;
-		$this->enabled_markup_rules_resolver    = $enabled_markup_rules_resolver;
-		$this->bouten_style_resolver            = $bouten_style_resolver;
-		$this->bouten_rendering_method_resolver = $bouten_rendering_method_resolver;
+		$this->markup_rule_registry          = $markup_rule_registry;
+		$this->markup_transformer            = $markup_transformer;
+		$this->enabled_markup_rules_resolver = $enabled_markup_rules_resolver;
+		$this->bouten_style_resolver         = $bouten_style_resolver;
 	}
 
 	/**
@@ -100,8 +88,7 @@ final class Markup_Conversion_Service {
 			Markup_Rule_Registry::instance(),
 			new Markup_Transformer( new Markup_Renderer() ),
 			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
-			new Bouten_Style_Resolver(),
-			new Bouten_Rendering_Method_Resolver()
+			new Bouten_Style_Resolver()
 		);
 	}
 
@@ -122,8 +109,7 @@ final class Markup_Conversion_Service {
 		return $this->convert_with_rules(
 			$content,
 			$rules,
-			$this->bouten_style_resolver->get(),
-			$this->bouten_rendering_method_resolver->get()
+			$this->bouten_style_resolver->get()
 		);
 	}
 
@@ -145,18 +131,16 @@ final class Markup_Conversion_Service {
 	/**
 	 * 明示された条件で変換する。プレビューなどに使用し、保存設定は取得しない。
 	 *
-	 * @param string                  $content                 HTML を含む本文.
-	 * @param Transform_Rule[]        $rules                   適用順の変換ルール一覧.
-	 * @param Bouten_Style            $bouten_style            傍点スタイル.
-	 * @param Bouten_Rendering_Method $bouten_rendering_method 傍点描画方式.
+	 * @param string           $content                 HTML を含む本文.
+	 * @param Transform_Rule[] $rules                   適用順の変換ルール一覧.
+	 * @param Bouten_Style     $bouten_style            傍点スタイル.
 	 * @return string 変換後の本文.
 	 */
 	public function convert_with_rules(
 		string $content,
 		array $rules,
-		Bouten_Style $bouten_style,
-		Bouten_Rendering_Method $bouten_rendering_method
+		Bouten_Style $bouten_style
 	): string {
-		return $this->markup_transformer->transform( $content, $rules, $bouten_style, $bouten_rendering_method );
+		return $this->markup_transformer->transform( $content, $rules, $bouten_style );
 	}
 }

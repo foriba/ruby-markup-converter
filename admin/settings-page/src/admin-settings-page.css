@@ -19,42 +19,6 @@
 		line-height: 1.5;
 	}
 
-	& .nav-tab-wrapper {
-		display: flex;
-		flex-wrap: wrap;
-		padding: 0;
-		border: 0;
-	}
-
-	& .nav-tab {
-		float: none;
-		display: inline-flex;
-		align-items: center;
-		box-sizing: border-box;
-		min-height: 48px;
-		margin: 0;
-		padding: 0 16px;
-		border: 0;
-		border-bottom: 2px solid transparent;
-		background: transparent;
-		color: inherit;
-		font-size: 13px;
-		font-weight: 400;
-	}
-
-	& .nav-tab:hover {
-		background: #f0f0f0;
-	}
-
-	& .nav-tab-active {
-		border-bottom-color: currentColor;
-	}
-
-	& .nav-tab:focus-visible {
-		outline: 2px solid var(--wp-admin-theme-color, #2271b1);
-		outline-offset: -2px;
-	}
-
 	& .rubymaco-choice {
 		display: flex;
 		align-items: flex-start;
@@ -147,8 +111,13 @@
 		padding-inline-start: 1.5em;
 	}
 
-	& [hidden] {
-		display: none !important;
+	& [data-bouten-style] {
+		display: none;
+	}
+
+	& form:has([data-bouten-style-choice][value="dot"]:checked) [data-bouten-style="dot"],
+	& form:has([data-bouten-style-choice][value="sesame"]:checked) [data-bouten-style="sesame"] {
+		display: inline;
 	}
 
 	& .rubymaco-settings {
