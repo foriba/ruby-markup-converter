@@ -29,7 +29,11 @@ final class Markup_Rule_Definitions {
 	 *
 	 * @var string
 	 */
-	private const IMPLICIT_BASE_TEXT = '((?:[\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}\x{20000}-\x{3FFFF}々〆〇〤][\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}]?)+)';
+	private const IMPLICIT_BASE_TEXT =
+		'((?:' .
+			'[\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}\x{20000}-\x{3FFFF}々〆〇〤]' .
+			'[\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}]?' .
+		')+)';
 
 	/**
 	 * 変換ルールを含む記法一覧を生成する。
