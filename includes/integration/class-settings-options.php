@@ -51,19 +51,6 @@ final class Settings_Options {
 	private Bouten_Style_Resolver $bouten_style_resolver;
 
 	/**
-	 * 標準の依存オブジェクトで生成する。
-	 *
-	 * @return self 設定の登録処理.
-	 */
-	public static function create_default(): self {
-		return new self(
-			new Conversion_Mode_Resolver(),
-			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
-			new Bouten_Style_Resolver()
-		);
-	}
-
-	/**
 	 * 初期値と補正に使用する依存オブジェクトを受け取る。
 	 *
 	 * @param Conversion_Mode_Resolver      $conversion_mode_resolver 変換モードの取得元.
@@ -81,6 +68,19 @@ final class Settings_Options {
 	}
 
 	/**
+	 * 標準の依存オブジェクトで生成する。
+	 *
+	 * @return self 設定の登録処理.
+	 */
+	public static function create_default(): self {
+		return new self(
+			new Conversion_Mode_Resolver(),
+			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
+			new Bouten_Style_Resolver()
+		);
+	}
+
+	/**
 	 * 管理画面・REST・WP-CLI のいずれでも有効になるよう init で登録する。
 	 */
 	public function register_hooks(): void {
@@ -92,21 +92,25 @@ final class Settings_Options {
 	 */
 	public function register_settings(): void {
 		$settings = array(
-			Option_Keys::CONVERSION_MODE      => array( 'string', $this->conversion_mode_resolver->default_value()->get_value(), 'sanitize_conversion_mode' ),
-			Option_Keys::ENABLED_MARKUP_RULES => array( 'array', $this->enabled_markup_rules_resolver->default_value(), 'sanitize_enabled_markup_rules' ),
-			Option_Keys::BOUTEN_STYLE         => array( 'string', $this->bouten_style_resolver->default_value()->get_value(), 'sanitize_bouten_style' ),
+			Option_Keys::CONVERSION_MODE      => array(
+				'type'              => 'string',
+				'default'           => $this->conversion_mode_resolver->default_value()->get_value(),
+				'sanitize_callback' => array( $this, 'sanitize_conversion_mode' ),
+			),
+			Option_Keys::ENABLED_MARKUP_RULES => array(
+				'type'              => 'array',
+				'default'           => $this->enabled_markup_rules_resolver->default_value(),
+				'sanitize_callback' => array( $this, 'sanitize_enabled_markup_rules' ),
+			),
+			Option_Keys::BOUTEN_STYLE         => array(
+				'type'              => 'string',
+				'default'           => $this->bouten_style_resolver->default_value()->get_value(),
+				'sanitize_callback' => array( $this, 'sanitize_bouten_style' ),
+			),
 		);
-		foreach ( $settings as $option => list( $type, $default, $sanitize ) ) {
-			register_setting(
-				Settings_Identifiers::OPTION_GROUP,
-				$option,
-				array(
-					'type'              => $type,
-					'default'           => $default,
-					'sanitize_callback' => array( $this, $sanitize ),
-					'show_in_rest'      => false,
-				)
-			);
+		foreach ( $settings as $option => $config ) {
+			$config['show_in_rest'] = false;
+			register_setting( Settings_Identifiers::OPTION_GROUP, $option, $config );
 		}
 	}
 
@@ -117,9 +121,10 @@ final class Settings_Options {
 	 * @return string 保存する値.
 	 */
 	public function sanitize_conversion_mode( $value ): string {
-		return is_string( $value ) && null !== Conversion_Mode::try_from( $value )
-			? $value
-			: $this->conversion_mode_resolver->get()->get_value();
+		if ( is_string( $value ) && null !== Conversion_Mode::try_from( $value ) ) {
+			return $value;
+		}
+		return $this->conversion_mode_resolver->get()->get_value();
 	}
 
 	/**
@@ -129,9 +134,10 @@ final class Settings_Options {
 	 * @return string[] 保存する値.
 	 */
 	public function sanitize_enabled_markup_rules( $value ): array {
-		return is_array( $value )
-			? $this->enabled_markup_rules_resolver->normalize( $value )
-			: $this->enabled_markup_rules_resolver->get();
+		if ( is_array( $value ) ) {
+			return $this->enabled_markup_rules_resolver->normalize( $value );
+		}
+		return $this->enabled_markup_rules_resolver->get();
 	}
 
 	/**
@@ -141,8 +147,9 @@ final class Settings_Options {
 	 * @return string 保存する値.
 	 */
 	public function sanitize_bouten_style( $value ): string {
-		return is_string( $value ) && null !== Bouten_Style::try_from( $value )
-			? $value
-			: $this->bouten_style_resolver->get()->get_value();
+		if ( is_string( $value ) && null !== Bouten_Style::try_from( $value ) ) {
+			return $value;
+		}
+		return $this->bouten_style_resolver->get()->get_value();
 	}
 }
