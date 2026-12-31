@@ -101,8 +101,9 @@ final class Shortcode {
 	): string {
 		unset( $atts );
 
-		$content = do_shortcode( (string) $content );
-		if ( Conversion_Scope_Policy::NONE === $this->conversion_scope_resolver->get( Post_Context::current_id() ) ) {
+		$content          = do_shortcode( (string) $content );
+		$conversion_scope = $this->conversion_scope_resolver->get( Post_Context::current_id() );
+		if ( Conversion_Scope_Policy::NONE === $conversion_scope ) {
 			return $content;
 		}
 		return $this->markup_conversion_service->convert( $content );
