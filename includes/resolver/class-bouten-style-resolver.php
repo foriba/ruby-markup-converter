@@ -36,7 +36,9 @@ final class Bouten_Style_Resolver {
 	public function get(): Bouten_Style {
 		$value = get_option( Option_Keys::BOUTEN_STYLE, $this->default_value()->get_value() );
 
-		return is_string( $value ) ? $this->normalize( $value ) : $this->default_value();
+		return is_string( $value )
+			? $this->normalize( $value )
+			: $this->default_value();
 	}
 
 	/**

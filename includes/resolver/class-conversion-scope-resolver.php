@@ -50,20 +50,6 @@ final class Conversion_Scope_Resolver {
 	private Conversion_Scope_Policy $conversion_scope_policy;
 
 	/**
-	 * 標準の依存オブジェクトを使って生成する。
-	 *
-	 * @return self 判定の取得元.
-	 */
-	public static function create_default(): self {
-		return new self(
-			new Conversion_Mode_Resolver(),
-			new Post_Conversion_Scope_Resolver(),
-			new Category_Conversion_Scope_Resolver( new Category_Conversion_Scope_Settings() ),
-			new Conversion_Scope_Policy()
-		);
-	}
-
-	/**
 	 * 必要な依存を受け取る。
 	 *
 	 * @param Conversion_Mode_Resolver           $conversion_mode_resolver 全体設定.
@@ -84,6 +70,20 @@ final class Conversion_Scope_Resolver {
 	}
 
 	/**
+	 * 標準の依存オブジェクトを使って生成する。
+	 *
+	 * @return self 判定の取得元.
+	 */
+	public static function create_default(): self {
+		return new self(
+			new Conversion_Mode_Resolver(),
+			new Post_Conversion_Scope_Resolver(),
+			new Category_Conversion_Scope_Resolver( new Category_Conversion_Scope_Settings() ),
+			new Conversion_Scope_Policy()
+		);
+	}
+
+	/**
 	 * 投稿別指定を最優先にして、呼び出し時点の変換範囲を返す。
 	 *
 	 * 優先条件で決まる場合はカテゴリを取得しない。判定結果はキャッシュしない。
@@ -96,7 +96,11 @@ final class Conversion_Scope_Resolver {
 		$post_scope     = $this->post_conversion_scope_resolver->get( $post_id );
 		$mode           = $this->conversion_mode_resolver->get();
 		$category_scope = null;
-		if ( null === $post_scope && ! $mode->equals( Conversion_Mode::all() ) && 0 < $post_id ) {
+		if (
+			null === $post_scope
+			&& ! $mode->equals( Conversion_Mode::all() )
+			&& 0 < $post_id
+		) {
 			$category_scope = $this->category_conversion_scope_resolver->get( $post_id );
 		}
 		return $this->conversion_scope_policy->resolve( $mode, $post_scope, $category_scope );

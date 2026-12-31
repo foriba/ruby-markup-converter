@@ -50,7 +50,9 @@ final class Enabled_Markup_Rules_Resolver {
 	public function get(): array {
 		$ids = get_option( Option_Keys::ENABLED_MARKUP_RULES, $this->default_value() );
 
-		return is_array( $ids ) ? $this->normalize( $ids ) : $this->default_value();
+		return is_array( $ids )
+			? $this->normalize( $ids )
+			: $this->default_value();
 	}
 
 	/**
