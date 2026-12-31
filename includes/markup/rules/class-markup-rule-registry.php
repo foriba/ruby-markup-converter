@@ -9,8 +9,6 @@ declare(strict_types=1);
 
 namespace Foriba\RubyMarkupConverter\Markup\Rules;
 
-use Foriba\RubyMarkupConverter\Markup\Value\Rule_Type;
-
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
@@ -18,22 +16,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 /**
  * 記法の定義を保持し、設定表示や変換に必要なルールを取得する。
  *
- * 初回取得時に表示文言を翻訳し、インスタンス内に定義を保持する。
+ * 初回取得時に記法一覧を生成し、インスタンス内に保持する。
  * 返すルールオブジェクトは共有されるため、呼び出し側で変更しないこと。
  */
 final class Markup_Rule_Registry {
-	/**
-	 * 親文字を明示しない記法で、親文字として扱う漢字の連続。
-	 *
-	 * 統合漢字・拡張 A・互換漢字・第 2〜3 面の拡張漢字と 々〆〇〤 を対象にし、
-	 * 漢字ごとに直後の異体字セレクタを 1 つまで含める。
-	 * \p{Han} は PCRE2 10.40 以降で《 や 「 などの記号も含むため使わない。
-	 * ヶ は含めない。必要な場合は親文字を明示する記法で書く。
-	 *
-	 * @var string
-	 */
-	private const IMPLICIT_BASE_TEXT = '((?:[\x{3400}-\x{4DBF}\x{4E00}-\x{9FFF}\x{F900}-\x{FAFF}\x{20000}-\x{3FFFF}々〆〇〤][\x{FE00}-\x{FE0F}\x{E0100}-\x{E01EF}]?)+)';
-
 	/**
 	 * 共通の取得窓口で使用するインスタンス。
 	 *
@@ -65,7 +51,6 @@ final class Markup_Rule_Registry {
 	 * 共通のインスタンスを解除し、次回取得時に再生成する。
 	 *
 	 * 既に取得されたインスタンスやルールは変更しない。
-	 * ロケール変更後に文言を再取得する場合は、解除後に instance() を呼ぶ。
 	 *
 	 * @return void
 	 */
@@ -80,7 +65,7 @@ final class Markup_Rule_Registry {
 	 */
 	public function all(): array {
 		if ( null === $this->rules ) {
-			$this->rules = $this->define();
+			$this->rules = Markup_Rule_Definitions::create_all();
 		}
 
 		return $this->rules;
@@ -151,150 +136,5 @@ final class Markup_Rule_Registry {
 		}
 
 		return $transform_rules;
-	}
-
-	/**
-	 * 表示情報と変換ルールを含む記法一覧を生成する。
-	 *
-	 * 配列の順序は設定画面の表示順と変換の適用順を兼ねる。
-	 * 表示文言は呼び出し時点のロケールで翻訳する。
-	 * 互換性維持のため、記法 ID（option に保存）は変更不可。
-	 *
-	 * @return Markup_Rule[] 定義順の記法一覧。
-	 */
-	private function define(): array {
-		return array(
-			new Markup_Rule(
-				'ruby_double_angle',
-				array(
-					__( '｜BaseText《RubyAnnotation》 Markup', 'ruby-markup-converter' ), // ja-jp: '｜親文字《ルビ》 記法'.
-					__( 'BaseText《RubyAnnotation》 Markup', 'ruby-markup-converter' ), // ja-jp: '親文字《ルビ》 記法'.
-				),
-				array(
-					'それが｜真実の愛《トゥルーラブ》です。',
-					'それが真実《しんじつ》の愛《あい》です。',
-				),
-				__(
-					'Supports both the "｜BaseText《RubyAnnotation》" and "BaseText《RubyAnnotation》" markup styles. The former explicitly specifies both the base text and ruby annotation, with no restrictions on character types. Both full-width and half-width vertical bars are supported. The latter automatically treats the preceding kanji characters as the base text, so the base text is limited to kanji.',
-					'ruby-markup-converter'
-				), // ja-jp: '「｜親文字《ルビ》」および「親文字《ルビ》」の2つの形式に対応します。前者は親文字とルビを明示的に指定する形式で、親文字・ルビともに文字種の制約はありません。縦棒は全角・半角のいずれにも対応します。後者は《ルビ》の直前の漢字を自動的に親文字として扱うため、親文字は漢字限定となります。'.
-				true,
-				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/[|｜]([^<>|｜《》]+?)《([^<>《》]+?)》/u'
-					),
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/' . self::IMPLICIT_BASE_TEXT . '《([^<>《》]+?)》/u'
-					),
-				)
-			),
-
-			new Markup_Rule(
-				'ruby_parenthesis',
-				array(
-					__( 'BaseText(RubyAnnotation) Markup', 'ruby-markup-converter' ), // ja-jp: '親文字(ルビ) 記法'.
-				),
-				array(
-					'それが真実(しんじつ)の愛(あい)です。',
-				),
-				__(
-					'Uses the "BaseText(RubyAnnotation)" markup style. Parentheses must be half-width characters. The kanji characters immediately preceding "(RubyAnnotation)" are automatically treated as the base text, so the base text is limited to kanji. Ruby annotation supports hiragana, katakana, prolonged sound marks, and middle dots.',
-					'ruby-markup-converter'
-				), // ja-jp: '「親文字(ルビ)」の形式で指定します。()は半角限定です。(ルビ)の直前の漢字を自動的に親文字として扱うため、親文字は漢字限定となります。ルビはひらがな・カタカナ・長音符・中点に対応しています。'.
-				false,
-				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/' . self::IMPLICIT_BASE_TEXT . '\(([ぁ-ゖァ-ヺー・]+)\)/u'
-					),
-				)
-			),
-
-			new Markup_Rule(
-				'ruby_rb',
-				array(
-					__( '[[rb:BaseText > RubyAnnotation]] Markup', 'ruby-markup-converter' ), // ja-jp: '[[rb:親文字 > ルビ]] 記法'.
-				),
-				array(
-					'それが[[rb:真実の愛 > トゥルーラブ]]です。',
-				),
-				__(
-					'Uses the "[[rb:BaseText > RubyAnnotation]]" markup style to explicitly specify both the base text and ruby annotation. There are no character type restrictions for either the base text or the ruby annotation.',
-					'ruby-markup-converter'
-				), // ja-jp; '「[[rb:親文字 > ルビ]]」の形式で、親文字とルビを明示的に指定します。親文字・ルビともに文字種の制約はありません。'.
-				false,
-				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/\[\[rb:([^>\[\]]+?)\s*>\s*([^\[\]]+?)\]\]/u'
-					),
-				)
-			),
-
-			new Markup_Rule(
-				'ruby_double_underscore',
-				array(
-					__( '#BaseText__RubyAnnotation__# Markup', 'ruby-markup-converter' ), // ja-jp: '#親文字__ルビ__# 記法'.
-				),
-				array(
-					'それが#真実の愛__トゥルーラブ__#です。',
-				),
-				__(
-					'Uses the "#BaseText__RubyAnnotation__#" markup style to explicitly specify both the base text and ruby annotation. There are no character type restrictions for either the base text or the ruby annotation.',
-					'ruby-markup-converter'
-				), // ja-jp: '「#親文字__ルビ__#」の形式で、親文字とルビを明示的に指定します。親文字・ルビともに文字種の制約はありません。'.
-				false,
-				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/#(.+?)__(.+?)__#/u'
-					),
-				)
-			),
-
-			new Markup_Rule(
-				'ruby_mediawiki',
-				array(
-					__( '{{ruby|BaseText|RubyAnnotation}} Markup', 'ruby-markup-converter' ), // ja-jp: '{{ruby|親文字|ルビ}} 記法'.
-				),
-				array(
-					'それが{{ruby|真実の愛|トゥルーラブ}}です。',
-				),
-				__(
-					'Uses the "{{ruby|BaseText|RubyAnnotation}}" markup style to explicitly specify both the base text and ruby annotation. There are no character type restrictions for either the base text or the ruby annotation.',
-					'ruby-markup-converter'
-				), // ja-jp: '「{{ruby|親文字|ルビ}}」の形式で、親文字とルビを明示的に指定します。親文字・ルビともに文字種の制約はありません。'.
-				false,
-				array(
-					new Transform_Rule(
-						Rule_Type::ruby(),
-						'/\{\{ruby\|(.+?)\|(.+?)\}\}/u'
-					),
-				)
-			),
-
-			new Markup_Rule(
-				'bouten_double_bracket',
-				array(
-					__( '《《Emphasis》》 Markup', 'ruby-markup-converter' ), // ja-jp: '《《強調》》 記法'.
-				),
-				array(
-					'この部分が《《強調》》されます。',
-				),
-				__(
-					'Adds bouten marks to each character enclosed by "《《" and "》》".',
-					'ruby-markup-converter'
-				), // ja-jp: '「《《」と「》》」で囲まれた文字列に対して、各文字に傍点を付与します。'.
-				true,
-				array(
-					new Transform_Rule(
-						Rule_Type::bouten(),
-						'/《《([^<>]+?)》》/u'
-					),
-				)
-			),
-		);
 	}
 }
