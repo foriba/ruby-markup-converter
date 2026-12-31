@@ -31,6 +31,64 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Markup_Conversion_Service {
 	/**
+	 * ルールの取得元。
+	 *
+	 * @var Markup_Rule_Registry
+	 */
+	private Markup_Rule_Registry $markup_rule_registry;
+
+	/**
+	 * 変換本体。
+	 *
+	 * @var Markup_Transformer
+	 */
+	private Markup_Transformer $markup_transformer;
+
+	/**
+	 * 有効な記法の取得元。
+	 *
+	 * @var Enabled_Markup_Rules_Resolver
+	 */
+	private Enabled_Markup_Rules_Resolver $enabled_markup_rules_resolver;
+
+	/**
+	 * スタイル設定の取得元。
+	 *
+	 * @var Bouten_Style_Resolver
+	 */
+	private Bouten_Style_Resolver $bouten_style_resolver;
+
+	/**
+	 * 描画方式設定の取得元。
+	 *
+	 * @var Bouten_Rendering_Method_Resolver
+	 */
+	private Bouten_Rendering_Method_Resolver $bouten_rendering_method_resolver;
+
+	/**
+	 * 変換に必要な依存オブジェクトを受け取る。
+	 *
+	 * @param Markup_Rule_Registry             $markup_rule_registry             ルールの取得元.
+	 * @param Markup_Transformer               $markup_transformer               変換本体.
+	 * @param Enabled_Markup_Rules_Resolver    $enabled_markup_rules_resolver    有効な記法の取得元.
+	 * @param Bouten_Style_Resolver            $bouten_style_resolver            スタイル設定の取得元.
+	 * @param Bouten_Rendering_Method_Resolver $bouten_rendering_method_resolver 描画方式設定の取得元.
+	 */
+	public function __construct(
+		Markup_Rule_Registry $markup_rule_registry,
+		Markup_Transformer $markup_transformer,
+		Enabled_Markup_Rules_Resolver $enabled_markup_rules_resolver,
+		Bouten_Style_Resolver $bouten_style_resolver,
+		Bouten_Rendering_Method_Resolver $bouten_rendering_method_resolver
+	) {
+		$this->markup_rule_registry             = $markup_rule_registry;
+		$this->markup_transformer               = $markup_transformer;
+		$this->enabled_markup_rules_resolver    = $enabled_markup_rules_resolver;
+		$this->bouten_style_resolver            = $bouten_style_resolver;
+		$this->bouten_rendering_method_resolver = $bouten_rendering_method_resolver;
+	}
+
+	/**
 	 * プラグイン標準の依存オブジェクトでサービスを生成する。
 	 *
 	 * 保存設定はここでは取得せず、convert() の呼び出し時に取得する。
@@ -48,64 +106,6 @@ final class Markup_Conversion_Service {
 	}
 
 	/**
-	 * ルールの取得元。
-	 *
-	 * @var Markup_Rule_Registry
-	 */
-	private Markup_Rule_Registry $registry;
-
-	/**
-	 * 変換本体。
-	 *
-	 * @var Markup_Transformer
-	 */
-	private Markup_Transformer $transformer;
-
-	/**
-	 * 有効な記法の取得元。
-	 *
-	 * @var Enabled_Markup_Rules_Resolver
-	 */
-	private Enabled_Markup_Rules_Resolver $rules_resolver;
-
-	/**
-	 * スタイル設定の取得元。
-	 *
-	 * @var Bouten_Style_Resolver
-	 */
-	private Bouten_Style_Resolver $style_resolver;
-
-	/**
-	 * 描画方式設定の取得元。
-	 *
-	 * @var Bouten_Rendering_Method_Resolver
-	 */
-	private Bouten_Rendering_Method_Resolver $method_resolver;
-
-	/**
-	 * 変換に必要な依存オブジェクトを受け取る。
-	 *
-	 * @param Markup_Rule_Registry             $registry        ルールの取得元.
-	 * @param Markup_Transformer               $transformer     変換本体.
-	 * @param Enabled_Markup_Rules_Resolver    $rules_resolver  有効な記法の取得元.
-	 * @param Bouten_Style_Resolver            $style_resolver  スタイル設定の取得元.
-	 * @param Bouten_Rendering_Method_Resolver $method_resolver 描画方式設定の取得元.
-	 */
-	public function __construct(
-		Markup_Rule_Registry $registry,
-		Markup_Transformer $transformer,
-		Enabled_Markup_Rules_Resolver $rules_resolver,
-		Bouten_Style_Resolver $style_resolver,
-		Bouten_Rendering_Method_Resolver $method_resolver
-	) {
-		$this->registry        = $registry;
-		$this->transformer     = $transformer;
-		$this->rules_resolver  = $rules_resolver;
-		$this->style_resolver  = $style_resolver;
-		$this->method_resolver = $method_resolver;
-	}
-
-	/**
 	 * 保存済みの有効ルールと描画設定で本文を変換する。
 	 *
 	 * 不正な保存値の補正は各リゾルバーに任せる。保存値は変更しない。
@@ -114,7 +114,7 @@ final class Markup_Conversion_Service {
 	 * @return string 変換後の本文.
 	 */
 	public function convert( string $content ): string {
-		$rules = $this->registry->transform_rules_for( $this->rules_resolver->get() );
+		$rules = $this->markup_rule_registry->transform_rules_for( $this->enabled_markup_rules_resolver->get() );
 		if ( array() === $rules ) {
 			return $content;
 		}
@@ -122,8 +122,8 @@ final class Markup_Conversion_Service {
 		return $this->convert_with_rules(
 			$content,
 			$rules,
-			$this->style_resolver->get(),
-			$this->method_resolver->get()
+			$this->bouten_style_resolver->get(),
+			$this->bouten_rendering_method_resolver->get()
 		);
 	}
 
@@ -136,9 +136,9 @@ final class Markup_Conversion_Service {
 	 * @return string 記法を取り除いた本文.
 	 */
 	public function strip( string $content ): string {
-		return $this->transformer->strip(
+		return $this->markup_transformer->strip(
 			$content,
-			$this->registry->transform_rules_for( $this->rules_resolver->get() )
+			$this->markup_rule_registry->transform_rules_for( $this->enabled_markup_rules_resolver->get() )
 		);
 	}
 
@@ -157,6 +157,6 @@ final class Markup_Conversion_Service {
 		Bouten_Style $bouten_style,
 		Bouten_Rendering_Method $bouten_rendering_method
 	): string {
-		return $this->transformer->transform( $content, $rules, $bouten_style, $bouten_rendering_method );
+		return $this->markup_transformer->transform( $content, $rules, $bouten_style, $bouten_rendering_method );
 	}
 }
