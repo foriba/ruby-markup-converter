@@ -124,7 +124,7 @@ try {
 	check_same( array( 'postId' ), $entry_manifest['content']['usesContext'], 'Built metadata requests post context' );
 
 	// do_blocks 相当の後段で別投稿を描画しても、親の全文変換を再適用しない.
-	$entry_filter->register_content_filter();
+	$entry_filter->register_hooks();
 	$render_nested_post = static function ( $content ) use ( $entry_filter, $entry_source ) {
 		$outer_post                        = $GLOBALS['post'];
 		$GLOBALS['post']                   = new WP_Post( (object) array( 'ID' => 20 ) );

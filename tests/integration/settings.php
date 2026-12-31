@@ -16,13 +16,12 @@ use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
 
 $registered_content_filters = array_values(
 	array_filter(
-		$GLOBALS['wp_filter']['init']->callbacks[10],
+		$GLOBALS['wp_filter']['the_content']->callbacks[8],
 		static fn( array $entry ): bool => is_array( $entry['function'] ) && $entry['function'][0] instanceof Post_Content_Filter
 	)
 );
 check_same( 1, count( $registered_content_filters ), 'Bootstrap registers one post content filter' );
-$registered_init_callback    = $registered_content_filters[0]['function'];
-$registered_content_callback = array( $registered_init_callback[0], 'filter_content' );
+$registered_content_callback = $registered_content_filters[0]['function'];
 
 $service = Markup_Conversion_Service::create_default();
 $ruby    = '<ruby class="rubymaco-ruby" data-rt="かんじ">漢字<rp>（</rp><rt>かんじ</rt><rp>）</rp></ruby>';
@@ -64,8 +63,6 @@ foreach ( array( 'shortcode', 'all', 'unknown', null, false, array() ) as $apply
 	$GLOBALS['test_options'] = array( Option_Keys::CONVERSION_MODE => $apply_mode );
 	$expected_mode           = 'all' === $apply_mode ? 'all' : 'shortcode';
 	check_same( $expected_mode, Settings_Service::create_default()->get()['apply_mode'], 'display resolved apply mode' );
-	remove_filter( 'the_content', $registered_content_callback, 8 );
-	call_user_func( $registered_init_callback );
 	check_same( 8, has_filter( 'the_content', $registered_content_callback ), 'content hook always registered' );
 	check_same( 'all' === $apply_mode ? $ruby : '漢字《かんじ》', apply_filters( 'the_content', '漢字《かんじ》' ), 'registered filter respects mode' );
 	// phpcs:ignore WordPress.NamingConventions.ValidHookName -- WordPress の動的フック名にはブロック名のスラッシュが含まれる。
