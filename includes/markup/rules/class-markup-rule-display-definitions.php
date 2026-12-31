@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Markup_Rule_Display_Definitions {
 	/**
+	 * 静的メソッドのみを使用するため、インスタンス化を禁止する。
+	 */
+	private function __construct() {}
+
+	/**
 	 * 現在のロケールで表示情報を取得する。
 	 *
 	 * @return array<string, array{titles:string[], examples:string[], description:string}> 保存 ID をキーとした表示情報.

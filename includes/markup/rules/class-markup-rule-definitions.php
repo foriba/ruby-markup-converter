@@ -36,6 +36,11 @@ final class Markup_Rule_Definitions {
 		')+)';
 
 	/**
+	 * 静的メソッドのみを使用するため、インスタンス化を禁止する。
+	 */
+	private function __construct() {}
+
+	/**
 	 * 変換ルールを含む記法一覧を生成する。
 	 *
 	 * 配列の順序は設定画面の表示順と変換の適用順を兼ねる。

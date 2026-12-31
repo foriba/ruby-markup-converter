@@ -18,6 +18,11 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Post_Context {
 	/**
+	 * 静的メソッドのみを使用するため、インスタンス化を禁止する。
+	 */
+	private function __construct() {}
+
+	/**
 	 * 現在のループで処理中の投稿 ID を返す。
 	 *
 	 * 本文・ショートコードには投稿 ID 引数がないため、WordPress の投稿文脈を使う。
