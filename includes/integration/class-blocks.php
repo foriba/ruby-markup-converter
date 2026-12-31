@@ -107,8 +107,10 @@ final class Blocks {
 	): string {
 		unset( $block );
 
-		return Conversion_Scope_Policy::NONE === $this->conversion_scope_resolver->get( Post_Context::block_id( $instance ) )
-			? $block_content
-			: $this->markup_conversion_service->convert( $block_content );
+		$conversion_scope = $this->conversion_scope_resolver->get( Post_Context::block_id( $instance ) );
+		if ( Conversion_Scope_Policy::NONE === $conversion_scope ) {
+			return $block_content;
+		}
+		return $this->markup_conversion_service->convert( $block_content );
 	}
 }
