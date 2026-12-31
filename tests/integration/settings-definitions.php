@@ -6,6 +6,7 @@
  */
 
 use Foriba\RubyMarkupConverter\Settings\Settings_Definitions;
+use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Display_Definitions;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Value\Conversion_Mode;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
@@ -36,14 +37,16 @@ foreach ( array(
 }
 check_same( array( '', '' ), array_column( $definitions_data['bouten_styles'], 'description' ), 'optional descriptions are empty strings' );
 check_same( Markup_Rule_Registry::instance()->ids(), array_column( $definitions_data['markup_rules'], 'id' ), 'rule order and IDs preserved' );
+$display_definitions = Markup_Rule_Display_Definitions::get();
+check_same( array(), array_diff( Markup_Rule_Registry::instance()->ids(), array_keys( $display_definitions ) ), 'display definitions cover all saved rule IDs' );
 foreach ( Markup_Rule_Registry::instance()->all() as $definition_index => $definition_rule ) {
 	check_same(
 		array(
 			'id'          => $definition_rule->get_id(),
 			'type'        => $definition_rule->get_type()->get_value(),
-			'titles'      => $definition_rule->get_titles(),
-			'description' => $definition_rule->get_description(),
-			'examples'    => $definition_rule->get_examples(),
+			'titles'      => $display_definitions[ $definition_rule->get_id() ]['titles'],
+			'description' => $display_definitions[ $definition_rule->get_id() ]['description'],
+			'examples'    => $display_definitions[ $definition_rule->get_id() ]['examples'],
 		),
 		$definitions_data['markup_rules'][ $definition_index ],
 		'rule contains only display metadata'

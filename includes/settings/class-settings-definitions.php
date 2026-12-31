@@ -9,6 +9,7 @@ declare(strict_types=1);
 
 namespace Foriba\RubyMarkupConverter\Settings;
 
+use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Display_Definitions;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
 use Foriba\RubyMarkupConverter\Markup\Value\Conversion_Mode;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
@@ -61,14 +62,16 @@ final class Settings_Definitions {
 	 * } definitions の中身。文言は取得時の言語に従う.
 	 */
 	public function get(): array {
-		$markup_rules = array();
+		$display_definitions = Markup_Rule_Display_Definitions::get();
+		$markup_rules        = array();
 		foreach ( $this->markup_rule_registry->all() as $rule ) {
+			$display        = $display_definitions[ $rule->get_id() ];
 			$markup_rules[] = array(
 				'id'          => $rule->get_id(),
 				'type'        => $rule->get_type()->get_value(),
-				'titles'      => $rule->get_titles(),
-				'description' => $rule->get_description(),
-				'examples'    => $rule->get_examples(),
+				'titles'      => $display['titles'],
+				'description' => $display['description'],
+				'examples'    => $display['examples'],
 			);
 		}
 

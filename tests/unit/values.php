@@ -35,27 +35,23 @@ foreach ( Rule_Type::cases() as $rule_type ) {
 }
 
 foreach ( Rule_Type::cases() as $rule_type ) {
-	$child  = new Transform_Rule( $rule_type, '/(example)/u' );
-	$input  = array( $child, $child );
-	$parent = new Markup_Rule( 'test', array( 'title' ), array( 'example' ), 'description', true, $input );
-	check_same( $rule_type, $parent->get_type(), 'parent derives child type' );
+	$input    = array( '/(first)/u', '/(second)/u' );
+	$parent   = new Markup_Rule( 'test', $rule_type, true, $input );
+	$expanded = $parent->get_transform_rules();
+	$child    = $expanded[0];
+	check_same( $rule_type, $parent->get_type(), 'parent preserves type' );
 	check_same( 'test', $parent->get_id(), 'parent preserves ID' );
-	check_same( array( 'title' ), $parent->get_titles(), 'parent preserves titles' );
-	check_same( array( 'example' ), $parent->get_examples(), 'parent preserves examples' );
-	check_same( 'description', $parent->get_description(), 'parent preserves description' );
 	check_same( true, $parent->is_enabled_by_default(), 'parent preserves default state' );
 	check_same( array(), get_object_vars( $parent ), 'markup rule exposes no public properties' );
-	check_same( $input, $parent->get_transform_rules(), 'child order is preserved' );
-	$input[0]  = new Transform_Rule( Rule_Type::ruby(), '/(other)/u' );
+	check_same( $input, array_map( static fn ( Transform_Rule $rule ) => $rule->get_pattern(), $expanded ), 'pattern order is preserved' );
+	check_same( array( $rule_type, $rule_type ), array_map( static fn ( Transform_Rule $rule ) => $rule->get_type(), $expanded ), 'all patterns use the parent type' );
+	$input[0]  = '/(other)/u';
 	$output    = $parent->get_transform_rules();
-	$output[0] = $input[0];
-	check_same( array( $child, $child ), $parent->get_transform_rules(), 'input and returned arrays cannot replace stored children' );
+	$output[0] = new Transform_Rule( $rule_type, $input[0] );
+	check_same( $expanded, $parent->get_transform_rules(), 'stored transform rules are reused and cannot be replaced' );
 	foreach ( array(
 		array( $parent, 'id', 'changed' ),
 		array( $parent, 'type', Rule_Type::bouten() ),
-		array( $parent, 'titles', array() ),
-		array( $parent, 'examples', array() ),
-		array( $parent, 'description', '' ),
 		array( $parent, 'enabled_by_default', false ),
 		array( $parent, 'transform_rules', array() ),
 		array( $child, 'type', Rule_Type::bouten() ),
@@ -70,44 +66,17 @@ foreach ( Rule_Type::cases() as $rule_type ) {
 		check_same( true, $thrown, 'rule property cannot be overwritten: ' . $mutation[1] );
 	}
 }
-$ruby_child   = new Transform_Rule( Rule_Type::ruby(), '/(base)(ruby)/u' );
-$bouten_child = new Transform_Rule( Rule_Type::bouten(), '/(text)/u' );
-foreach ( array( array(), array( null ), array( 'invalid' ), array( new stdClass() ), array( $ruby_child, null ), array( $ruby_child, $bouten_child ), array( $bouten_child, $ruby_child ) ) as $invalid_children ) {
+foreach ( array( array(), array( '' ), array( null ), array( 123 ), array( new stdClass() ), array( '/(valid)/u', null ) ) as $invalid_patterns ) {
 	$thrown = false;
 	try {
-		new Markup_Rule( 'test', array(), array(), '', false, $invalid_children );
+		new Markup_Rule( 'test', Rule_Type::ruby(), false, $invalid_patterns );
 	} catch ( InvalidArgumentException $e ) {
 		$thrown = true;
 	}
-	check_same( true, $thrown, 'invalid children rejected' );
+	check_same( true, $thrown, 'invalid patterns rejected' );
 }
-$listed_rule = new Markup_Rule(
-	'test',
-	array(
-		'b' => 'title',
-		5   => 'second',
-	),
-	array( 3 => 'example' ),
-	'',
-	false,
-	array( $ruby_child )
-);
-check_same( array( 'title', 'second' ), $listed_rule->get_titles(), 'titles are stored as a list' );
-check_same( array( 'example' ), $listed_rule->get_examples(), 'examples are stored as a list' );
-check_same( false, $listed_rule->is_enabled_by_default(), 'disabled default state preserved' );
-foreach ( array(
-	'titles'   => array( array( 'title', null ), array( 'example' ) ),
-	'examples' => array( array( 'title' ), array( 'example', 1 ) ),
-	'nested'   => array( array( array( 'title' ) ), array( 'example' ) ),
-) as $invalid_label => $invalid_texts ) {
-	$thrown = false;
-	try {
-		new Markup_Rule( 'test', $invalid_texts[0], $invalid_texts[1], '', false, array( $ruby_child ) );
-	} catch ( InvalidArgumentException $e ) {
-		$thrown = true;
-	}
-	check_same( true, $thrown, 'non-string display text rejected: ' . $invalid_label );
-}
+$disabled_rule = new Markup_Rule( 'test', Rule_Type::ruby(), false, array( '/(base)(ruby)/u' ) );
+check_same( false, $disabled_rule->is_enabled_by_default(), 'disabled default state preserved' );
 
 check_same( 'rubymaco_enabled_markup_rules', Option_Keys::ENABLED_MARKUP_RULES, 'enabled rules storage key' );
 check_same( 'rubymaco_bouten_style', Option_Keys::BOUTEN_STYLE, 'bouten style storage key' );
