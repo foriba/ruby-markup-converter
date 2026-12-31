@@ -28,15 +28,15 @@ final class Enabled_Markup_Rules_Resolver {
 	 *
 	 * @var Markup_Rule_Registry
 	 */
-	private Markup_Rule_Registry $registry;
+	private Markup_Rule_Registry $markup_rule_registry;
 
 	/**
 	 * 記法の取得元を受け取る。
 	 *
-	 * @param Markup_Rule_Registry $registry 記法の取得元.
+	 * @param Markup_Rule_Registry $markup_rule_registry 記法の取得元.
 	 */
-	public function __construct( Markup_Rule_Registry $registry ) {
-		$this->registry = $registry;
+	public function __construct( Markup_Rule_Registry $markup_rule_registry ) {
+		$this->markup_rule_registry = $markup_rule_registry;
 	}
 
 	/**
@@ -61,7 +61,7 @@ final class Enabled_Markup_Rules_Resolver {
 	 * @return string[] 初期状態で有効な記法 ID 一覧.
 	 */
 	public function default_value(): array {
-		return $this->registry->default_enabled_ids();
+		return $this->markup_rule_registry->default_enabled_ids();
 	}
 
 	/**
@@ -72,6 +72,6 @@ final class Enabled_Markup_Rules_Resolver {
 	 */
 	public function normalize( array $ids ): array {
 		$string_ids = array_filter( $ids, 'is_string' );
-		return array_values( array_intersect( $this->registry->ids(), $string_ids ) );
+		return array_values( array_intersect( $this->markup_rule_registry->ids(), $string_ids ) );
 	}
 }
