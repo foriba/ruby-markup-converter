@@ -30,33 +30,35 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-// 実行用オートローダーを読み込む。
-// vendor/autoload.php を読み込めない場合は、起動を中止する。
-// 例として、GitHub から取得したソースで vendor/ が未生成の場合がある.
-$rubymaco_autoload_path = __DIR__ . '/vendor/autoload.php';
+( static function (): void {
+	// 実行用オートローダーを読み込む。
+	// vendor/autoload.php を読み込めない場合は、起動を中止する。
+	// 例として、GitHub から取得したソースで vendor/ が未生成の場合がある.
+	$autoload_path = __DIR__ . '/vendor/autoload.php';
 
-if ( is_readable( $rubymaco_autoload_path ) ) {
-	require_once $rubymaco_autoload_path;
-} else {
-	$rubymaco_missing_autoloader_notice = static function (): void {
-		// 管理画面に応じたプラグイン管理権限を確認する.
-		$capability = is_network_admin() ? 'manage_network_plugins' : 'activate_plugins';
-		if ( current_user_can( $capability ) ) {
-			wp_admin_notice(
-				esc_html__(
-					'Ruby Markup Converter could not start because required files are missing. Download the plugin ZIP from WordPress.org and use it to replace the installed plugin files. Do not delete the plugin first, as doing so removes its saved settings.',
-					'ruby-markup-converter'
-				),
-				array( 'type' => 'error' )
-			);
-		}
-	};
-	add_action( 'admin_notices', $rubymaco_missing_autoloader_notice );
-	add_action( 'network_admin_notices', $rubymaco_missing_autoloader_notice );
-	return;
-}
+	if ( is_readable( $autoload_path ) ) {
+		require_once $autoload_path;
+	} else {
+		$missing_autoloader_notice = static function (): void {
+			// 管理画面に応じたプラグイン管理権限を確認する.
+			$capability = is_network_admin() ? 'manage_network_plugins' : 'activate_plugins';
+			if ( current_user_can( $capability ) ) {
+				wp_admin_notice(
+					esc_html__(
+						'Ruby Markup Converter could not start because required files are missing. Download the plugin ZIP from WordPress.org and use it to replace the installed plugin files. Do not delete the plugin first, as doing so removes its saved settings.',
+						'ruby-markup-converter'
+					),
+					array( 'type' => 'error' )
+				);
+			}
+		};
+		add_action( 'admin_notices', $missing_autoloader_notice );
+		add_action( 'network_admin_notices', $missing_autoloader_notice );
+		return;
+	}
 
-// テーマ・他プラグイン向けの公開関数を読み込む.
-require_once __DIR__ . '/includes/public-functions.php';
+	// テーマ・他プラグイン向けの公開関数を読み込む.
+	require_once __DIR__ . '/includes/public-functions.php';
 
-( new Bootstrap( Plugin_Info::from_file( __FILE__ ) ) )->boot();
+	( new Bootstrap( Plugin_Info::from_file( __FILE__ ) ) )->boot();
+} )();
