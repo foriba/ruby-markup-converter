@@ -6,9 +6,12 @@
  */
 
 use Foriba\RubyMarkupConverter\Service\Markup_Conversion_Service;
+use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Display_Definitions;
 use Foriba\RubyMarkupConverter\Markup\Rules\Markup_Rule_Registry;
+use Foriba\RubyMarkupConverter\Markup\Rules\Transform_Rule;
 use Foriba\RubyMarkupConverter\Markup\Markup_Renderer;
 use Foriba\RubyMarkupConverter\Markup\Value\Bouten_Style;
+use Foriba\RubyMarkupConverter\Markup\Value\Rule_Type;
 $service  = Markup_Conversion_Service::create_default();
 $registry = Markup_Rule_Registry::instance();
 $rules    = $registry->transform_rules_for( $registry->ids() );
@@ -53,6 +56,40 @@ foreach ( array( 'pre', 'code', 'script', 'style', 'textarea', 'title', 'noscrip
 	check_same( $protected . $ruby, $convert( $protected . '漢字《かんじ》' ), 'protected ' . $protected_tag );
 }
 check_same( $ruby . $bouten, $convert( $ruby . $bouten ), 'idempotent' );
+// 解析を省く事前判定で、変換すべき本文を取りこぼさず、対象外の本文は変更しない.
+check_same( '<p>' . $ruby . '</p>', $convert( '<p>漢字&#12298;かんじ&#x300B;</p>' ), 'markup written with character references' );
+check_same( '<p>' . $ruby . '</p>', $convert( '<p>漢字&lpar;かんじ&rpar;</p>' ), 'markup written with named character references' );
+check_same( $ruby, $convert( "漢字\0《かんじ》" ), 'markup interrupted by a NUL character' );
+foreach ( array( '', '<p>本文 &amp; &nbsp;<br>閉じない<b>タグ', '漢字<b>《かんじ》</b>' ) as $unmarked ) {
+	check_same( $unmarked, $convert( $unmarked ), 'content without convertible markup is unchanged: ' . $unmarked );
+}
+// 目印が不明なルールでは解析を省かず、タグの内側のテキストだけを正規表現の対象にする.
+foreach ( array( '/^(漢字)《(.+?)》$/u', '/(?<!>)(漢字)《(.+?)》/u', '/(漢字)《(.+?)》(?!<)/u' ) as $context_pattern ) {
+	foreach ( array( '', '《' ) as $required_text ) {
+		$context_rule = new Transform_Rule( Rule_Type::ruby(), $context_pattern, $required_text );
+		check_same( '<p>' . $ruby . '</p>', $service->convert_with_rules( '<p>漢字《かんじ》</p>', array( $context_rule ), Bouten_Style::dot() ), 'context-dependent pattern: ' . $context_pattern . $required_text );
+	}
+}
+// HTML 解析で CR と CRLF が LF に正規化される.
+$newline_rule = new Transform_Rule( Rule_Type::ruby(), '/(漢字)\n《(かんじ)》/u', "字\n《" );
+foreach ( array( "\r", "\r\n" ) as $line_break ) {
+	check_same(
+		'<p>' . $ruby . '</p>',
+		$service->convert_with_rules( '<p>漢字' . $line_break . '《かんじ》</p>', array( $newline_rule ), Bouten_Style::dot() ),
+		'custom pattern with a normalized newline in its required text'
+	);
+}
+// 組み込みの記法はすべて目印を持ち、設定画面の例文にも目印が含まれる.
+$rule_displays = Markup_Rule_Display_Definitions::get();
+foreach ( $registry->all() as $markup_rule ) {
+	foreach ( $markup_rule->get_transform_rules() as $transform_rule ) {
+		$required_text = $transform_rule->get_required_text();
+		check_same( false, '' === $required_text, 'built-in rule has required text: ' . $markup_rule->get_id() );
+		foreach ( $rule_displays[ $markup_rule->get_id() ]['examples'] as $rule_example ) {
+			check_same( true, str_contains( $rule_example, $required_text ), 'example contains required text: ' . $rule_example );
+		}
+	}
+}
 foreach ( array( 'pre', 'code', 'ruby', 'noscript', 'template' ) as $protected_tag ) {
 	$protected = '<' . $protected_tag . '><span>漢字《かんじ》《《強調》》</span></' . $protected_tag . '>';
 	check_same( $protected . $ruby . $bouten, $convert( $protected . '漢字《かんじ》《《強調》》' ), 'excluded ancestor and following sibling ' . $protected_tag );

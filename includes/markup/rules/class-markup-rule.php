@@ -57,13 +57,15 @@ final class Markup_Rule {
 	 * @param Rule_Type               $type 記法の種別.
 	 * @param bool                    $enabled_by_default 初期状態で有効とするか.
 	 * @param array<array-key, mixed> $patterns 適用順の正規表現。空でない文字列を1件以上要求する.
+	 * @param string                  $required_text すべての正規表現で、一致するテキストに必ず含まれる文字列。不明な場合は空文字.
 	 * @throws \InvalidArgumentException ID またはパターン一覧が不正な場合.
 	 */
 	public function __construct(
 		string $id,
 		Rule_Type $type,
 		bool $enabled_by_default,
-		array $patterns
+		array $patterns,
+		string $required_text = ''
 	) {
 		if ( '' === $id ) {
 			throw new \InvalidArgumentException( 'MarkupRule id must not be empty.' );
@@ -78,7 +80,7 @@ final class Markup_Rule {
 			if ( ! is_string( $pattern ) ) {
 				throw new \InvalidArgumentException( 'MarkupRule requires string patterns.' );
 			}
-			$rules[] = new Transform_Rule( $type, $pattern );
+			$rules[] = new Transform_Rule( $type, $pattern, $required_text );
 		}
 
 		$this->id                 = $id;
