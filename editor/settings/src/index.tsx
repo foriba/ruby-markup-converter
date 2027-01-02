@@ -18,15 +18,17 @@ function PostSettings() {
 		};
 	}, [] );
 	const { editPost } = useDispatch( 'core/editor' );
-	if ( ! config || ! [ 'post', 'page' ].includes( postType ) || ! meta ) {
+	if (
+		! config ||
+		! [ 'post', 'page' ].includes( postType ) ||
+		! meta
+	) {
 		return null;
 	}
-	const current = meta[ config.metaKey ];
-	const selected = config.options.some(
-		( option ) => option.value === current
-	)
-		? String( current )
-		: INHERIT;
+	const editedValue = meta[ config.metaKey ];
+	const selected =
+		config.options.find( ( option ) => option.value === editedValue )
+			?.value ?? INHERIT;
 	return (
 		<PluginDocumentSettingPanel
 			name="rubymaco-conversion"
@@ -40,19 +42,20 @@ function PostSettings() {
 				disabled={ saving }
 				onChange={ ( value ) => {
 					if (
-						! saving &&
-						config.options.some(
+						saving ||
+						! config.options.some(
 							( option ) => option.value === value
 						)
 					) {
-						// 継承に戻すときは null を送り、REST API にメタを削除させる.
-						editPost( {
-							meta: {
-								[ config.metaKey ]:
-									value === INHERIT ? null : value,
-							},
-						} );
+						return;
 					}
+					// 継承に戻すときは null を送り、REST API にメタを削除させる.
+					editPost( {
+						meta: {
+							[ config.metaKey ]:
+								value === INHERIT ? null : value,
+						},
+					} );
 				} }
 			/>
 		</PluginDocumentSettingPanel>
