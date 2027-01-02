@@ -46,15 +46,15 @@ final class Markup_Transformer {
 	 *
 	 * @var Markup_Renderer
 	 */
-	private Markup_Renderer $renderer;
+	private Markup_Renderer $markup_renderer;
 
 	/**
 	 * 描画担当を受け取る。
 	 *
-	 * @param Markup_Renderer $renderer HTML の生成担当.
+	 * @param Markup_Renderer $markup_renderer HTML の生成担当.
 	 */
-	public function __construct( Markup_Renderer $renderer ) {
-		$this->renderer = $renderer;
+	public function __construct( Markup_Renderer $markup_renderer ) {
+		$this->markup_renderer = $markup_renderer;
 	}
 
 	/**
@@ -84,8 +84,8 @@ final class Markup_Transformer {
 			$rules,
 			function ( bool $is_ruby, string $base_text, string $ruby_text ) use ( $bouten_style ): string {
 				return $is_ruby
-					? $this->renderer->render_ruby( $base_text, $ruby_text )
-					: $this->renderer->render_bouten( $base_text, $bouten_style );
+					? $this->markup_renderer->render_ruby( $base_text, $ruby_text )
+					: $this->markup_renderer->render_bouten( $base_text, $bouten_style );
 			}
 		);
 	}
@@ -110,7 +110,7 @@ final class Markup_Transformer {
 			$rules,
 			function ( bool $is_ruby, string $base_text ): string {
 				unset( $is_ruby );
-				return $this->renderer->render_text( $base_text );
+				return $this->markup_renderer->render_text( $base_text );
 			}
 		);
 	}
@@ -166,16 +166,24 @@ final class Markup_Transformer {
 				}
 			}
 			// 投稿一覧テンプレートや別投稿の本文を外側の投稿設定で変換しない.
-			if ( '#tag' === $processor->get_token_type() && ! $processor->is_tag_closer()
-				&& ( $processor->has_class( 'rubymaco-bouten' )
+			if (
+				'#tag' === $processor->get_token_type()
+				&& ! $processor->is_tag_closer()
+				&& (
+					$processor->has_class( 'rubymaco-bouten' )
 					|| $processor->has_class( 'wp-block-post-content' )
 					|| $processor->has_class( 'wp-block-query' )
-					|| $processor->has_class( 'wp-block-post-template' ) ) ) {
+					|| $processor->has_class( 'wp-block-post-template' )
+				)
+			) {
 				$protected_depth = $depth;
 				continue;
 			}
-			if ( '#text' !== $processor->get_token_type() || 'html' !== $processor->get_namespace()
-				|| $this->is_excluded( $processor->get_breadcrumbs() ) ) {
+			if (
+				'#text' !== $processor->get_token_type()
+				|| 'html' !== $processor->get_namespace()
+				|| $this->is_excluded( $processor->get_breadcrumbs() )
+			) {
 				continue;
 			}
 
@@ -239,33 +247,40 @@ final class Markup_Transformer {
 		);
 		$changed  = false;
 		foreach ( $rules as $rule ) {
-			$is_ruby = $rule->get_type()->equals( Rule_Type::ruby() );
-			$next    = array();
+			$is_ruby       = $rule->get_type()->equals( Rule_Type::ruby() );
+			$next_segments = array();
 			foreach ( $segments as $segment ) {
-				if ( $segment['is_html']
-					|| ! preg_match_all( $rule->get_pattern(), $segment['value'], $matches, PREG_SET_ORDER | PREG_OFFSET_CAPTURE ) ) {
-					$next[] = $segment;
+				if (
+					$segment['is_html']
+					|| ! preg_match_all(
+						$rule->get_pattern(),
+						$segment['value'],
+						$matches,
+						PREG_SET_ORDER | PREG_OFFSET_CAPTURE
+					)
+				) {
+					$next_segments[] = $segment;
 					continue;
 				}
 				$changed = true;
 				$offset  = 0;
 				foreach ( $matches as $match ) {
-					$next[] = array(
+					$next_segments[] = array(
 						'is_html' => false,
 						'value'   => substr( $segment['value'], $offset, $match[0][1] - $offset ),
 					);
-					$next[] = array(
+					$next_segments[] = array(
 						'is_html' => true,
 						'value'   => $render( $is_ruby, $match[1][0], $is_ruby ? $match[2][0] : '' ),
 					);
-					$offset = $match[0][1] + strlen( $match[0][0] );
+					$offset          = $match[0][1] + strlen( $match[0][0] );
 				}
-				$next[] = array(
+				$next_segments[] = array(
 					'is_html' => false,
 					'value'   => substr( $segment['value'], $offset ),
 				);
 			}
-			$segments = $next;
+			$segments = $next_segments;
 		}
 		if ( ! $changed ) {
 			return null;
@@ -274,7 +289,7 @@ final class Markup_Transformer {
 		$html = '';
 		foreach ( $segments as $segment ) {
 			// HTML API がデコードしたテキストを再エスケープする際、文字参照そのものの表示を保つ.
-			$html .= $segment['is_html'] ? $segment['value'] : $this->renderer->render_text( $segment['value'] );
+			$html .= $segment['is_html'] ? $segment['value'] : $this->markup_renderer->render_text( $segment['value'] );
 		}
 
 		return $html;
