@@ -82,7 +82,8 @@ final class Admin_Category_Controller {
 	private function render_field( int $term_id ): void {
 		$is_enabled             = $this->category_conversion_scope_settings->is_enabled( $term_id );
 		$additional_description = '';
-		if ( ( new Conversion_Mode_Resolver() )->get()->equals( Conversion_Mode::all() ) ) {
+		$conversion_mode        = ( new Conversion_Mode_Resolver() )->get();
+		if ( $conversion_mode->equals( Conversion_Mode::all() ) ) {
 			$additional_description = __( 'Full-content mode already includes all categories. This selection is retained for other modes.', 'ruby-markup-converter' );
 		} elseif ( $this->has_enabled_ancestor( $term_id ) ) {
 			$additional_description = __( 'This category is already included by a selected parent category.', 'ruby-markup-converter' );
