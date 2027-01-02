@@ -53,18 +53,6 @@ final class Admin_Settings_Page_Data {
 	private Settings_Definitions $settings_definitions;
 
 	/**
-	 * 標準の依存オブジェクトで生成する。
-	 *
-	 * @return self 初期データの取得担当.
-	 */
-	public static function create_default(): self {
-		return new self(
-			Settings_Service::create_default(),
-			Settings_Definitions::create_default()
-		);
-	}
-
-	/**
 	 * 設定値と定義の取得元を受け取る。
 	 *
 	 * @param Settings_Service     $settings_service 設定の取得元.
@@ -79,28 +67,40 @@ final class Admin_Settings_Page_Data {
 	}
 
 	/**
+	 * 標準の依存オブジェクトで生成する。
+	 *
+	 * @return self 初期データの取得担当.
+	 */
+	public static function create_default(): self {
+		return new self(
+			Settings_Service::create_default(),
+			Settings_Definitions::create_default()
+		);
+	}
+
+	/**
 	 * 画面の初期データを返す。取得結果をキャッシュしない。
 	 *
 	 * @return array 設定画面の初期データ.
 	 * @phpstan-return Page_Data
 	 */
 	public function get(): array {
-		$settings    = $this->settings_service->get();
-		$definitions = $this->settings_definitions->get();
-		$renderer    = new Markup_Renderer();
-		$converter   = Markup_Conversion_Service::create_default();
-		$registry    = Markup_Rule_Registry::instance();
-		$previews    = array();
+		$settings                  = $this->settings_service->get();
+		$definitions               = $this->settings_definitions->get();
+		$markup_renderer           = new Markup_Renderer();
+		$markup_conversion_service = Markup_Conversion_Service::create_default();
+		$markup_rule_registry      = Markup_Rule_Registry::instance();
+		$previews                  = array();
 
 		foreach ( $definitions['markup_rules'] as $rule ) {
-			$transform_rules = $registry->transform_rules_for( array( $rule['id'] ) );
+			$transform_rules = $markup_rule_registry->transform_rules_for( array( $rule['id'] ) );
 			$styles          = 'bouten' === $rule['type'] ? array_column( $definitions['bouten_styles'], 'value' ) : array( $settings['bouten_style'] );
 			foreach ( $rule['examples'] as $index => $example ) {
-				$sample = $renderer->render_text( $example );
+				$sample = $markup_renderer->render_text( $example );
 				foreach ( $styles as $style ) {
 					$previews[ $rule['id'] ][ $index ][] = array(
 						'style' => $style,
-						'html'  => $converter->convert_with_rules(
+						'html'  => $markup_conversion_service->convert_with_rules(
 							$sample,
 							$transform_rules,
 							Bouten_Style::from( $style )

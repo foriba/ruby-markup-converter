@@ -67,12 +67,17 @@ final class Admin_Settings_Page {
 	 * @param string $hook_suffix 現在のページ.
 	 */
 	public function enqueue_assets( string $hook_suffix ): void {
-		if ( '' === $this->page_hook || $hook_suffix !== $this->page_hook || ! current_user_can( Settings_Identifiers::CAPABILITY ) ) {
+		if (
+			'' === $this->page_hook
+			|| $hook_suffix !== $this->page_hook
+			|| ! current_user_can( Settings_Identifiers::CAPABILITY )
+		) {
 			return;
 		}
-		$directory = $this->plugin_info->get_directory_path() . 'admin/settings-page/build/';
-		$asset_url = $this->plugin_info->get_directory_url() . 'admin/settings-page/build/';
-		$version   = $this->plugin_info->get_version();
+		$directory     = $this->plugin_info->get_directory_path() . 'admin/settings-page/build/';
+		$directory_url = $this->plugin_info->get_directory_url();
+		$asset_url     = $directory_url . 'admin/settings-page/build/';
+		$version       = $this->plugin_info->get_version();
 
 		if ( is_file( $directory . 'admin-settings-page.js' ) ) {
 			$modified = filemtime( $directory . 'admin-settings-page.js' );
@@ -97,9 +102,9 @@ final class Admin_Settings_Page {
 		// 投稿と同じ傍点をプレビューするための描画用スタイルは維持する.
 		wp_enqueue_style(
 			'rubymaco-admin-settings-page-preview',
-			$this->plugin_info->get_directory_url() . 'public/css/ruby-markup-converter.css',
+			$directory_url . 'public/css/ruby-markup-converter.css',
 			array(),
-			$this->plugin_info->get_version()
+			$version
 		);
 	}
 
