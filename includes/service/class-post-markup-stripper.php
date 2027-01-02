@@ -25,15 +25,6 @@ if ( ! defined( 'ABSPATH' ) ) {
  */
 final class Post_Markup_Stripper {
 	/**
-	 * プラグイン標準の依存オブジェクトで生成する。
-	 *
-	 * @return self 標準の除去処理.
-	 */
-	public static function create_default(): self {
-		return new self( Markup_Conversion_Service::create_default(), Conversion_Scope_Resolver::create_default() );
-	}
-
-	/**
 	 * 記法の変換サービス。
 	 *
 	 * @var Markup_Conversion_Service
@@ -62,6 +53,18 @@ final class Post_Markup_Stripper {
 	}
 
 	/**
+	 * プラグイン標準の依存オブジェクトで生成する。
+	 *
+	 * @return self 標準の除去処理.
+	 */
+	public static function create_default(): self {
+		return new self(
+			Markup_Conversion_Service::create_default(),
+			Conversion_Scope_Resolver::create_default()
+		);
+	}
+
+	/**
 	 * ショートコード rubymaco のタグを外し、投稿が変換対象なら記法も取り除く。
 	 *
 	 * タグは、ショートコードを削除する処理で内側の文章ごと消えないよう、どの投稿でも外す。
@@ -72,8 +75,9 @@ final class Post_Markup_Stripper {
 	 * @return string 記法を取り除いた本文.
 	 */
 	public function strip( string $content, int $post_id ): string {
-		$content = Shortcode::unwrap( $content );
-		if ( Conversion_Scope_Policy::NONE === $this->conversion_scope_resolver->get( $post_id ) ) {
+		$content          = Shortcode::unwrap( $content );
+		$conversion_scope = $this->conversion_scope_resolver->get( $post_id );
+		if ( Conversion_Scope_Policy::NONE === $conversion_scope ) {
 			return $content;
 		}
 		return $this->markup_conversion_service->strip( $content );

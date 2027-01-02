@@ -84,10 +84,11 @@ final class Markup_Conversion_Service {
 	 * @return self 標準の変換サービス.
 	 */
 	public static function create_default(): self {
+		$markup_rule_registry = Markup_Rule_Registry::instance();
 		return new self(
-			Markup_Rule_Registry::instance(),
+			$markup_rule_registry,
 			new Markup_Transformer( new Markup_Renderer() ),
-			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
+			new Enabled_Markup_Rules_Resolver( $markup_rule_registry ),
 			new Bouten_Style_Resolver()
 		);
 	}
@@ -122,10 +123,8 @@ final class Markup_Conversion_Service {
 	 * @return string 記法を取り除いた本文.
 	 */
 	public function strip( string $content ): string {
-		return $this->markup_transformer->strip(
-			$content,
-			$this->markup_rule_registry->transform_rules_for( $this->enabled_markup_rules_resolver->get() )
-		);
+		$rules = $this->markup_rule_registry->transform_rules_for( $this->enabled_markup_rules_resolver->get() );
+		return $this->markup_transformer->strip( $content, $rules );
 	}
 
 	/**
