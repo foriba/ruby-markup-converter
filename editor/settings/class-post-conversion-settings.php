@@ -44,7 +44,8 @@ final class Post_Conversion_Settings {
 		$screen = get_current_screen();
 		$post   = get_post();
 		if (
-			null === $screen || 'post' !== $screen->base
+			null === $screen
+			|| 'post' !== $screen->base
 			|| ! $post instanceof \WP_Post
 			|| ! in_array( $post->post_type, array( 'post', 'page' ), true )
 			|| ! post_type_supports( $post->post_type, 'custom-fields' )
