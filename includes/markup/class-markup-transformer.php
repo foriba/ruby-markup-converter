@@ -144,6 +144,11 @@ final class Markup_Transformer {
 	 * @return string 変換後の本文.
 	 */
 	private function transform_html( string $content, array $rules, callable $render ): string {
+		// 有効な記法が含まれる可能性がなければ、HTML 解析を省く.
+		if ( ! $this->may_contain_markup( $content, $rules ) ) {
+			return $content;
+		}
+
 		$processor = \WP_HTML_Processor::create_fragment( $content );
 		if ( null === $processor ) {
 			return $content;
@@ -203,6 +208,36 @@ final class Markup_Transformer {
 			return $content;
 		}
 		return strtr( $processor->get_updated_html(), $replacements );
+	}
+
+	/**
+	 * 有効な記法が含まれる可能性を返す。
+	 *
+	 * 目印が不明なルールがある場合や、本文に NUL 文字がある場合も true を返す。
+	 * 目印は code 要素の内側などにも現れるため、true でも変換されるとは限らない。
+	 *
+	 * @param string           $content HTML を含む本文.
+	 * @param Transform_Rule[] $rules 空でないルール一覧.
+	 * @return bool 一致する可能性がある場合に true.
+	 */
+	private function may_contain_markup( string $content, array $rules ): bool {
+		if ( str_contains( $content, "\0" ) ) {
+			return true;
+		}
+
+		// HTML API と同じ順序で、判定用の改行と文字参照を処理する.
+		$text = str_replace( array( "\r\n", "\r" ), "\n", $content );
+		if ( str_contains( $text, '&' ) ) {
+			$text = \WP_HTML_Decoder::decode_text_node( $text );
+		}
+		foreach ( $rules as $rule ) {
+			$required_text = $rule->get_required_text();
+			if ( '' === $required_text || str_contains( $text, $required_text ) ) {
+				return true;
+			}
+		}
+
+		return false;
 	}
 
 	/**

@@ -45,6 +45,8 @@ final class Markup_Rule_Definitions {
 	 *
 	 * 配列の順序は設定画面の表示順と変換の適用順を兼ねる。
 	 * 互換性維持のため、記法 ID（option に保存）は変更不可。
+	 * 最後の引数は記法に必ず含まれる目印で、目印のない本文では HTML 解析を省く。
+	 * 正規表現を変更するときは、目印が必須のままか確認すること。
 	 *
 	 * @return Markup_Rule[] 定義順の記法一覧。
 	 */
@@ -66,7 +68,8 @@ final class Markup_Rule_Definitions {
 				array(
 					'/[|｜]([^<>|｜《》]+?)《([^<>《》]+?)》/u',
 					'/' . self::IMPLICIT_BASE_TEXT . '《([^<>《》]+?)》/u',
-				)
+				),
+				'《'
 			),
 
 			new Markup_Rule(
@@ -75,7 +78,8 @@ final class Markup_Rule_Definitions {
 				false,
 				array(
 					'/' . self::IMPLICIT_BASE_TEXT . '\(([ぁ-ゖァ-ヺー・]+)\)/u',
-				)
+				),
+				'('
 			),
 
 			new Markup_Rule(
@@ -84,7 +88,8 @@ final class Markup_Rule_Definitions {
 				false,
 				array(
 					'/\[\[rb:([^>\[\]]+?)\s*>\s*([^\[\]]+?)\]\]/u',
-				)
+				),
+				'[[rb:'
 			),
 
 			new Markup_Rule(
@@ -93,7 +98,8 @@ final class Markup_Rule_Definitions {
 				false,
 				array(
 					'/#(.+?)__(.+?)__#/u',
-				)
+				),
+				'__#'
 			),
 
 			new Markup_Rule(
@@ -102,7 +108,8 @@ final class Markup_Rule_Definitions {
 				false,
 				array(
 					'/\{\{ruby\|(.+?)\|(.+?)\}\}/u',
-				)
+				),
+				'{{ruby|'
 			),
 		);
 	}
@@ -120,7 +127,8 @@ final class Markup_Rule_Definitions {
 				true,
 				array(
 					'/《《([^<>]+?)》》/u',
-				)
+				),
+				'《《'
 			),
 		);
 	}
