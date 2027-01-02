@@ -19,7 +19,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * 設定表示に必要な定義を JSON 化できる配列で提供する。
+ * 設定画面に表示する選択肢と記法の定義を配列で返す。
  *
  * 現在値・保存処理・HTML・正規表現は含めない。
  * 選択肢の表示文言をここで定義し、HTML エスケープは表示側に委ねる。
@@ -35,21 +35,21 @@ final class Settings_Definitions {
 	private Markup_Rule_Registry $markup_rule_registry;
 
 	/**
-	 * 標準のレジストリで生成する。
-	 *
-	 * @return self 表示定義の取得担当.
-	 */
-	public static function create_default(): self {
-		return new self( Markup_Rule_Registry::instance() );
-	}
-
-	/**
 	 * 記法の取得元を受け取る。
 	 *
 	 * @param Markup_Rule_Registry $markup_rule_registry 記法の取得元.
 	 */
 	public function __construct( Markup_Rule_Registry $markup_rule_registry ) {
 		$this->markup_rule_registry = $markup_rule_registry;
+	}
+
+	/**
+	 * 標準のレジストリで生成する。
+	 *
+	 * @return self 表示定義の取得担当.
+	 */
+	public static function create_default(): self {
+		return new self( Markup_Rule_Registry::instance() );
 	}
 
 	/**
@@ -65,13 +65,14 @@ final class Settings_Definitions {
 		$display_definitions = Markup_Rule_Display_Definitions::get();
 		$markup_rules        = array();
 		foreach ( $this->markup_rule_registry->all() as $rule ) {
-			$display        = $display_definitions[ $rule->get_id() ];
-			$markup_rules[] = array(
-				'id'          => $rule->get_id(),
+			$rule_id            = $rule->get_id();
+			$display_definition = $display_definitions[ $rule_id ];
+			$markup_rules[]     = array(
+				'id'          => $rule_id,
 				'type'        => $rule->get_type()->get_value(),
-				'titles'      => $display['titles'],
-				'description' => $display['description'],
-				'examples'    => $display['examples'],
+				'titles'      => $display_definition['titles'],
+				'description' => $display_definition['description'],
+				'examples'    => $display_definition['examples'],
 			);
 		}
 

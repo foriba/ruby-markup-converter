@@ -46,19 +46,6 @@ final class Settings_Service {
 	private Bouten_Style_Resolver $bouten_style_resolver;
 
 	/**
-	 * 標準の依存オブジェクトで生成する。
-	 *
-	 * @return self 設定サービス.
-	 */
-	public static function create_default(): self {
-		return new self(
-			new Conversion_Mode_Resolver(),
-			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
-			new Bouten_Style_Resolver()
-		);
-	}
-
-	/**
 	 * 設定の取得に使用する依存オブジェクトを受け取る。
 	 *
 	 * @param Conversion_Mode_Resolver      $conversion_mode_resolver 適用範囲の取得元.
@@ -73,6 +60,19 @@ final class Settings_Service {
 		$this->conversion_mode_resolver      = $conversion_mode_resolver;
 		$this->enabled_markup_rules_resolver = $enabled_markup_rules_resolver;
 		$this->bouten_style_resolver         = $bouten_style_resolver;
+	}
+
+	/**
+	 * 標準の依存オブジェクトで生成する。
+	 *
+	 * @return self 設定サービス.
+	 */
+	public static function create_default(): self {
+		return new self(
+			new Conversion_Mode_Resolver(),
+			new Enabled_Markup_Rules_Resolver( Markup_Rule_Registry::instance() ),
+			new Bouten_Style_Resolver()
+		);
 	}
 
 	/**

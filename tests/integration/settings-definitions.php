@@ -56,5 +56,3 @@ foreach ( array( 'rubymaco_get_apply_mode_definitions', 'rubymaco_get_bouten_sty
 	check_same( false, function_exists( $removed_function ), 'legacy definition functions removed' );
 }
 check_same( $definitions_options_before, $GLOBALS['test_options'], 'definition lookup does not save settings' );
-// phpcs:ignore WordPress.WP.AlternativeFunctions.json_encode_json_encode -- Verify plain data serialization without WordPress runtime helpers.
-check_same( $definitions_data, json_decode( json_encode( $definitions_data, JSON_THROW_ON_ERROR ), true ), 'definitions JSON round trip' );

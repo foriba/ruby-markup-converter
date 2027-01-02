@@ -69,7 +69,10 @@ final class Category_Conversion_Scope_Settings {
 		if ( ! current_user_can( Settings_Identifiers::CATEGORY_CAPABILITY ) ) {
 			throw new \RuntimeException( 'Not allowed to update conversion targets.' );
 		}
-		if ( 0 >= $term_id || ! get_term( $term_id, 'category' ) instanceof \WP_Term ) {
+		if (
+			0 >= $term_id
+			|| ! get_term( $term_id, 'category' ) instanceof \WP_Term
+		) {
 			throw new \InvalidArgumentException( 'Unknown or invalid category ID.' );
 		}
 		if ( $enabled ) {
